@@ -1,0 +1,62 @@
+# WinAI Core Rules
+
+These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, `/winai-execute`, `/winai-tests`, `/winai-reviewer`) and any work interacting with a project's `winai/` directory.
+
+## 1. State Isolation
+
+- Store all WinAI context, design system, theme style guides, planning, phase specification, lightweight task tracking, bug tracking, review suggestions, and reference image files exclusively under `<workspace>/winai/`:
+  - `winai/context.md`
+  - `winai/design/` (`DesignSystem.md` core design system tokens/rules, `StyleGuideWhiteTheme.md` white/light theme tokens, `StyleGuideDarkTheme.md` dark theme tokens)
+  - `winai/roadmap.md`
+  - `winai/tasks.md` (lightweight features, small UI edits, and quick enhancements with monotonic `TASK-001` IDs)
+  - `winai/bugs.md`
+  - `winai/settings.md` (model settings, execution/token-efficiency controls, `summarize_output`, phase/bug post-execute toggles `auto_run_tests` / `auto_run_review`, and task-only post-execute toggles `task_auto_run_tests` / `task_auto_run_review` / `task_disable_run_tests` / `task_disable_run_review`)
+  - `winai/suggestions.md` (read-only edge case, bug hunter, and security checker review suggestions from `/winai-reviewer`)
+  - `winai/phases/phase-XX-<slug>.md`
+  - `winai/archives/` (`INDEX.md` compact memory ledger across versions, `version<N>/` self-contained versioned snapshots holding `roadmap.md`, `phases/`, `tasks.md`, `bugs.md`, and `suggestions.md`)
+  - `winai/ref-image/` (screenshots, UI mockups, and visual bug evidence referenced by phases, tasks, or bugs)
+- Never scatter WinAI tracking artifacts into other project directories.
+
+## 2. Master-Detail Split
+
+- Keep `winai/roadmap.md` concise: a `## Pages` catalog (page name/route + 1-line summary for UI projects) and per-phase entries with checkbox status (`[ ]` / `[x]`), phase number & title, `Description` (1-2 sentence summary), `Related Pages` (`[]` or page name list), `Reference Images` (`[]` or `./ref-image/...` list), and `Detail` link to its phase file.
+- Store detailed architecture, file targets, technical specifications, verification criteria, and granular `- [ ]` subtasks exclusively inside `winai/phases/phase-XX-<slug>.md`.
+- During execution, load only `winai/context.md`, `winai/design/DesignSystem.md` plus the relevant theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and the single target phase file—never bulk-read unrelated phase specifications.
+
+## 3. Strict Read-Only Planning
+
+- `/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, and `/winai-reviewer` must **never** create, edit, or delete application source code, project configuration, or tests outside `winai/`.
+- `/winai-architect` is strictly read-only across the entire workspace (including `winai/`) and must never write or modify any files or folders.
+- `/winai-status` is strictly read-only outside `winai/`, and inside `winai/` may **only** add missing WinAI template files, sections, settings keys, or fields (preserving all existing user settings, statuses, and content) and report what updates were implemented.
+- Planning, bug-logging, and review workflows only inspect the codebase and write state files inside `winai/`, then wait for explicit user approval before moving to implementation.
+
+## 4. Idempotent Execution
+
+- All trackable tasks use GitHub-style checkboxes: `- [ ]` for pending, `- [x]` for completed.
+- During `/winai-execute`, always skip `- [x]` items and resume from the first unchecked `- [ ]` item.
+- Update checkboxes incrementally as subtasks finish so interrupted runs resume cleanly without redoing completed work.
+
+## 5. Verification Gate
+
+- Never mark a phase, task, or bug as `[x]` until relevant verification checks (build, typecheck, lint, tests—as documented in `winai/context.md` and the target phase/task/bug entry) have been run and passed.
+- If any check fails, fix the issue and re-run verification before updating completion status.
+- If a project has no automated test/build/lint tooling configured, run the closest available validation (syntax/compile/smoke check) and explicitly report what was verified.
+
+## 6. Lean Bug/Task Reading & Archive Discipline
+
+- When inspecting `winai/bugs.md` or `winai/tasks.md`, ignore closed/completed `[x]` entries to minimize context overhead unless the user explicitly references a closed ID or asks for historical records.
+- Use `## [ ] BUG-XXX:` / `## [x] BUG-XXX:` and `## [ ] TASK-XXX:` / `## [x] TASK-XXX:` headers so open entries and the highest assigned ID can be scanned without reading closed bodies.
+- Never bulk-read cold archive folders (`winai/archives/version*/`) during routine workflows. Read only the compact `winai/archives/INDEX.md` when historical feature awareness or ID watermarks are needed, and grep cold archive folders strictly on demand when investigating a specific past version, task, or regression.
+- After `/winai-archive` moves completed phases into `winai/archives/version<N>/`, the active `winai/roadmap.md` resets to start cleanly from **Phase `01`** (renumbering any remaining active phases from `01`). Respect `Highest Task ID` and `Highest Bug ID` watermarks in `winai/archives/INDEX.md` (and header pointers in `winai/tasks.md` / `winai/bugs.md`) so archived task and bug IDs are never reused.
+
+## Shared Conventions
+
+- **Phase Naming:** Zero-pad phase numbers (`phase-01-<kebab-slug>.md`, `phase-02-<kebab-slug>.md`).
+- **Task & Bug IDs:** Auto-increment monotonically (`TASK-001`, `TASK-002`... and `BUG-001`, `BUG-002`...) from the highest existing ID. Never reuse IDs.
+- **Design System & Theme Style Guides (`winai/design/`):** Document core design system rules and changes in `winai/design/DesignSystem.md`, white/light theme styling in `winai/design/StyleGuideWhiteTheme.md`, and dark theme styling in `winai/design/StyleGuideDarkTheme.md`. A user may populate only one theme file or both. `/winai-spec`, `/winai-task`, `/winai-execute`, and `/winai-reviewer` must consult `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (white only, dark only, or **both** when the app supports both themes), and update the relevant file(s) when intentional design/theme changes are made.
+- **Reference Images:** Store screenshots and visual references inside `winai/ref-image/` and link them from `winai/roadmap.md` (`Reference Images: [./ref-image/<file>]`), phase specs (`../ref-image/<file>`), task entries (`./ref-image/<file>`), or bug entries (`./ref-image/<file>`). When referenced images exist during `/winai-execute`, inspect and use them as visual guidance.
+- **Output Summarization (`winai/settings.md` → `summarize_output`):** Before sending the final chat response in **any** primary WinAI workflow (`/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, `/winai-execute`, `/winai-tests`, `/winai-reviewer`), check `winai/settings.md`.
+  - If `- [x] **summarize_output**` (checked `[x]`) is set: keep your **user-facing reply** concise and scannable (brief outcome/status, key counts, clickable links to modified/created files, pass/fail result, and next command or required question—omit verbose prose, long tables, and raw logs).
+  - **Never summarize internally or in state files:** Subagents, swarm workers, and verifiers MUST always return **full, complete details** (all findings, diffs, `file:line` citations, and command outputs) to the parent/orchestrator agent, and all `winai/` files (`context.md`, `roadmap.md`, `phases/*.md`, `tasks.md`, `bugs.md`, `suggestions.md`, `design/*.md`) MUST always keep full technical detail regardless of this setting.
+  - If `- [ ] **summarize_output**` is unchecked (default) or `winai/settings.md` is missing: provide normal detailed user-facing responses.
+- **Git Discipline:** Do not automatically run `git commit` or `git push` during WinAI workflows; leave commits to the user.

@@ -1,0 +1,14 @@
+{
+  "name": "winai",
+  "displayName": "WinAI",
+  "version": "0.1.0",
+  "license": "MIT",
+  "author": "Winlentia",
+  "repository": "https://github.com/Winlentia/winai",
+  "description": "State-driven workflow system for codebase analysis, architecture research, phase-by-phase planning, lightweight task tracking (/winai-task), bug tracking, status reporting & additive winai/ template sync, versioned phase/task/bug/suggestion archiving (/winai-archive -> winai/archives/versionN/), parallel swarm execution, automated test generation (/winai-tests), and read-only edge-case/bug/security review (predefined agents, models & summarize_output set in winai/settings.md) via winai/ state files.",
+  "suggestedPrompts": [
+    "/winai-init Scan this codebase and generate winai/context.md",
+    "/winai-spec Create a phased roadmap and specs for my feature requirements",
+    "/winai-execute phase 1"
+  ]
+}

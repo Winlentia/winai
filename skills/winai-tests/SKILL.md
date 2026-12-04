@@ -1,0 +1,121 @@
+---
+name: winai-tests
+description: >-
+  Write and run automated tests in Antigravity with token-efficient swarm parallelization:
+  /winai-tests (whole-project coverage scan that proposes a detailed test phase),
+  /winai-tests phase <X> (write & run tests for a specific phase), or
+  /winai-tests <specified> (write & run user-specified test scenarios).
+  Use when the user runs /winai-tests or approves writing tests after /winai-execute.
+---
+
+# WinAI Tests (`/winai-tests [phase <X> | <specified>]`)
+
+Audit test coverage or write and verify automated tests using a token-efficient **write-first, then run-and-fix** workflow powered by Antigravity `swarm` (configured via `tester_model` in `winai/settings.md`), while guaranteeing the project remains runnable.
+
+## Constraints
+
+- **Explicit Swarm Authorization & Settings:** This skill **explicitly instructs you to call Antigravity's `swarm` tool** whenever writing 2+ independent test streams in parallel. Read `tester_model` (default: `gemini-4-hydrogen-high`; if `inherit`, leave `model` unset; if the configured model is not found, deprecated, unavailable, or out of quota in Antigravity, automatically fall back to `inherit` and note it in one line), `swarm_workspace` (`share` | `inherit`, default: `share`), and `max_workers` (default: `3`) from `winai/settings.md` (stripping any trailing `—` description).
+- **Default Test Layers (Fast & Token-Efficient):** Target **Unit + Integration/API tests** by default. Only write E2E/browser tests if an E2E runner (such as Playwright or Cypress) is already configured in the project or the user explicitly requests them.
+- **Token-Efficient Write-Then-Run Loop:** Group related or small test files into `2` to `max_workers` cohesive streams rather than spawning 1 worker per small test file. Never run the test runner inside `share` worktrees (where gitignored local dependency/cache folders like `node_modules/`, `.venv/`, `vendor/`, or `target/` are absent) or after every individual assertion—write all planned test files first, land them if `share` was used, run the test suite **once** in the main workspace, batch-diagnose failures, fix them in tight iterations (max 2–3 fix cycles), and re-run until green.
+- **Handling Test Failures & App Bugs:**
+  - Fix test-code issues (mocks, fixtures, imports, assertions) directly.
+  - If a test uncovers a **small, obvious application bug**, fix it directly so the app stays runnable and tests pass.
+  - If a test uncovers a **larger or architectural application bug**, do **not** refactor major app code mid-test-run—log it to `winai/bugs.md` (next monotonic `BUG-NNN` ID, following Lean Bug Reading) and report it clearly.
+- **Project Runnability Gate (Mandatory):** Before finishing, verify the project still compiles/builds/typechecks/runs cleanly (using `Build` / `Typecheck` / `Lint` commands from `winai/context.md` or a quick smoke check) so test dependencies or configs never break the app.
+- **Git Discipline:** Never run `git commit` or `git push`; leave commits to the user.
+
+## Step 1: Parse Arguments & Route Mode
+
+Inspect the user's invocation and load `winai/context.md` and `winai/settings.md` (if present):
+
+---
+
+### Mode 1: Direct Call with No Arguments (`/winai-tests`) — Whole-Project Audit & Test Phase
+
+1. **Scan Project Test State:**
+   - Check `winai/context.md`, `winai/roadmap.md`, and the codebase to identify:
+     - Existing test frameworks/runners (e.g., `pytest`, `vitest`, `jest`, `go test`, `cargo test`) or whether none are configured yet.
+     - Existing test files vs. untested or under-tested modules, routers, services, utilities, and UI components (focusing on Unit + Integration/API layers; E2E only if already configured).
+2. **If Tests Are Already Comprehensive:**
+   - Report existing test suites and coverage highlights, and offer to run `/winai-tests phase <X>` or `/winai-tests <specific scenario>` instead.
+3. **If Missing / Needed Tests Are Found (Create a Detailed Test Phase):**
+   - Design a deeply detailed test phase (`phase-<NN>-test-suite.md` or `phase-<NN>-tests-<slug>.md`, using the next sequential phase number after the last entry in `winai/roadmap.md`) explicitly structured for parallel `swarm` execution:
+     - Test runner/fixture setup (if missing or incomplete).
+     - Exact test files to create, grouped into `2` to `max_workers` cohesive, disjoint worker streams (bundling small or closely related module tests together rather than 1 worker per tiny file).
+     - Concrete test cases per file (happy paths, validation/error cases, boundary conditions, auth/tenant isolation where applicable).
+     - Exact test run + build/runnability verification commands.
+   - **Pre-Write Permission Gate (Mandatory):** Present a concise summary of the discovered coverage gaps, the proposed `winai/roadmap.md` entry, and the proposed `winai/phases/phase-<NN>-tests-*.md` workstreams, and ask the user for permission to write them into `winai/`.
+   - **After Approval:** Write/append the test phase to `winai/roadmap.md` (preserving existing phases) and create `winai/phases/phase-<NN>-tests-*.md` using the standard phase structure.
+   - **Ask to Execute Now:** Call `ask_question` asking:
+     - Question: `"Test phase Phase <NN> has been added to winai/. Would you like to execute it now with /winai-tests phase <NN>?"`
+     - Options:
+       - `"(Recommended) Yes — run /winai-tests phase <NN> now"`
+       - `"No — I will run it later"`
+     - If **Yes**, immediately proceed to **Mode 2** for Phase `<NN>`.
+
+---
+
+### Mode 2: Phase-Scoped Tests (`/winai-tests phase <X>` or Post-`/winai-execute` Handoff)
+
+1. Normalize `<X>` to two digits (`01`, `02`, ...) and read **only** `winai/phases/phase-<XX>-*.md` (respecting Master-Detail Split).
+2. Identify the files created/modified by Phase `<X>` (from the phase spec's **Files to Create / Modify** and, when invoked right after `/winai-execute`, cross-checked against `git status --short`).
+3. Check what tests already exist for those files so you don't duplicate coverage.
+4. Plan the missing **Unit + Integration/API** tests covering Phase `<X>`'s core behavior, validation rules, error paths, and edge cases (plus E2E only if already configured or explicitly requested).
+5. Run **Step 2: Token-Efficient Swarm Write-Then-Run Loop** below.
+6. If Phase `<X>` itself is a dedicated test phase in `winai/roadmap.md`, mark its subtasks `[x]`, set `Status: Completed`, and mark Phase `<X>` `[x]` in `winai/roadmap.md` once all tests and runnability checks pass.
+
+---
+
+### Mode 3: Custom Specified Tests (`/winai-tests <specified>`)
+
+1. Read the source files and existing tests directly relevant to the user's specified test logic/scenarios.
+2. Plan the exact test file(s) and test cases that thoroughly verify the user's requested scenarios.
+3. Run **Step 2: Token-Efficient Swarm Write-Then-Run Loop** below.
+
+---
+
+## Step 2: Token-Efficient Swarm Write-Then-Run Loop
+
+### 1. Minimal Test Infrastructure Prerequisite (Only If Missing)
+
+If the project lacks a test runner or shared test harness (e.g., `pytest`/`conftest.py`, `vitest.config.ts`/test setup) needed by multiple test files, configure that minimal setup **directly in your workspace first** so every test worker builds on a working harness.
+
+### 2. Write All Tests First (Parallel Swarm or Single-Stream)
+
+- **When 2+ Disjoint Test Streams Are Needed AND `swarm` Is Available (MUST Use Swarm):**
+  1. Call `swarm(action: "title", title: "WinAI Tests: <Scope>")`.
+  2. Resolve `tester_model` (default `gemini-4-hydrogen-high`; omit `model` if `inherit`), `swarm_workspace` (`share` | `inherit`, default `share`), and `max_workers` (default `3`) from `winai/settings.md`.
+  3. Group test files into **2 to `max_workers` cohesive, non-overlapping workers** (e.g., `api-tests`, `domain-tests`, `ui-tests`) and launch them **in parallel** via `swarm(action: "add", name: "<stream>", model: <tester_model>, workspace: <swarm_workspace>, brief: "...")` (if `swarm_workspace` is `share` and fails on a non-git folder, fall back to `workspace: "inherit"` with strict disjoint file ownership).
+  4. Make every worker's `brief` **exhaustive and self-contained** so it writes accurate tests on the first pass:
+     - Exact test file path(s) to create/update and explicit do-not-touch boundaries (strictly disjoint across workers; do **not** edit application source code, other workers' test files, or `winai/` files during the write wave).
+     - Exact source files under test, inspected function/endpoint signatures, schemas, status codes, and existing fixture/mock helpers.
+     - Exact list of test cases to implement (happy path, error/validation paths, key edge cases).
+     - **Workspace & Token-Saving Rules:**
+       - If `workspace: "share"`: explicitly instruct the worker **never** to install packages, symlink or copy gitignored local dependency/cache directories (e.g., `node_modules/`, `.venv/`, `vendor/`, `target/`), or run test/build commands inside the isolated worktree—write complete, clean test files strictly matching the blueprint and report back immediately so the coordinator runs tests once after landing.
+       - If `workspace: "inherit"`: write only its assigned test file(s) directly in the main workspace without running the full project test suite while sibling workers are writing.
+       - Always return full details (files written, test cases covered, and any potential app bugs spotted) to the coordinator regardless of `summarize_output`.
+  5. Write `<appDataDir>/brain/<conversation-id>/.system_generated/swarm/plan.json`, stop calling tools, and wait reactively for all test workers to finish.
+  6. When workers finish:
+     - If `workspace: "share"` was used: land (merge/copy) every worker's test files into your main workspace **before** calling `swarm(action: "kill", name: "<worker>")`.
+     - If `workspace: "inherit"` was used: files are already in your main workspace; call `swarm(action: "kill", name: "<worker>")` once verified via `git diff --stat` (avoid full-file re-reads unless diagnosing a failure).
+- **When Only 1 Test File Is Needed (Single-Stream):**
+  - Write the test file directly without spawning a swarm.
+
+### 3. Single Consolidated Run & Bounded Fix Loop
+
+1. Run the relevant test command **once** on the integrated workspace to collect all pass/fail results in a single shot.
+2. If any tests fail, analyze all failures together in one batch:
+   - Fix test-code errors (imports, mocks, fixtures, assertion mismatches) directly.
+   - Fix small, obvious application bugs directly so the project stays runnable.
+   - Log larger or architectural application bugs to `winai/bugs.md` (next `BUG-NNN` ID) instead of making risky broad refactors.
+3. Re-run the failing tests (and then the full relevant test suite) to confirm green. Cap fix cycles at **2–3 iterations**—if blocked by an external service, missing env var, or deep architectural issue, stop rather than looping and burning tokens, and report clearly.
+
+### 4. Project Runnability & State Sync (Mandatory)
+
+1. Verify the project still builds/typechecks/runs cleanly (run `Build`, `Typecheck`, and `Lint` commands from `winai/context.md`, or a quick compile/boot smoke check).
+2. If you added a new test runner or test command, update `## Verification Commands` in `winai/context.md`.
+3. Summarize:
+   - Test files created/updated (with clickable links).
+   - Exact test command run and pass/fail counts.
+   - Any small app fixes applied or larger bugs logged to `winai/bugs.md`.
+   - Confirmation that the project builds/runs cleanly.
