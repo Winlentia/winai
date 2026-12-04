@@ -35,6 +35,7 @@ Route execution to a planned phase, tracked bug, or lightweight task, divide ind
      ```text
      /winai-execute phase <next>
      ```
+- **Daily Log (`hold-log`):** Before ending every completed `/winai-execute` run (Phase, Bug, or Task), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.
 - **Post-Execution Tests → Review Pipeline:**
   - **Phases & Bugs:** Check `winai/settings.md` for `auto_run_tests` and `auto_run_review`:
     - First handle `/winai-tests` (`[x]` runs it automatically without asking; `[ ]` or missing asks via `ask_question`).

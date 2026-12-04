@@ -49,7 +49,7 @@ Read key repository files in parallel to build a complete, accurate picture:
   > Dark theme style guide — document or paste dark-theme colors, surfaces, borders, and styling tokens here (optional if the app is light-only).
   ```
   If `winai/design/StyleGuideDarkTheme.md` already exists, leave it completely untouched.
-- Ensure `winai/settings.md` exists: if it does **not** exist, create it from [references/settings-template.md](./references/settings-template.md) (defaults: `- [ ] **summarize_output**`, `- [ ] **auto_run_tests**`, `- [ ] **auto_run_review**`, `max_workers: 3`, `swarm_workspace: share`, `dedicated_verifier: auto`, `worker_model: gemini-4-hydrogen-high`, `verifier_model: gemini-4-hydrogen-medium`, `tester_model: gemini-4-hydrogen-high`, `reviewer_model: pro`). If it already exists, leave it untouched.
+- Ensure `winai/settings.md` exists: if it does **not** exist, create it from [references/settings-template.md](./references/settings-template.md) (defaults: `- [ ] **summarize_output**`, `- [x] **hold-log**`, `- [ ] **auto_run_tests**`, `- [ ] **auto_run_review**`, `max_workers: 3`, `swarm_workspace: share`, `dedicated_verifier: auto`, `worker_model: gemini-4-hydrogen-high`, `verifier_model: gemini-4-hydrogen-medium`, `tester_model: gemini-4-hydrogen-high`, `reviewer_model: pro`). If it already exists, leave it untouched.
 - Write or update `winai/context.md` using the canonical structure defined in [references/context-template.md](./references/context-template.md).
 
 Ensure these sections are accurate, concrete, and concise:
@@ -66,7 +66,8 @@ Ensure these sections are accurate, concrete, and concise:
 
 Respond concisely to the user with:
 - A clickable link to `winai/context.md` and whether it was created fresh or incrementally refreshed.
-- Confirmation that `winai/settings.md` exists and tell the user they can configure `summarize_output`, `auto_run_tests`, `auto_run_review`, task-only toggles, execution/token-efficiency settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model` — noting that if any listed model ID is deprecated or not found in Antigravity, WinAI automatically falls back to `inherit`) there.
+- Confirmation that `winai/settings.md` exists and tell the user they can configure `summarize_output`, `hold-log` (enabled by default; logs daily activity to `winai/logs/YYYY.MM.DD.md`), `auto_run_tests`, `auto_run_review`, task-only toggles, execution/token-efficiency settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model` — noting that if any listed model ID is deprecated or not found in Antigravity, WinAI automatically falls back to `inherit`) there.
 - Confirmation that `winai/design/` (`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md` — populate either theme file or both depending on which themes the app supports) and `winai/ref-image/` (for screenshots or design references) are ready.
 - Key highlights: detected stack, discovered verification commands, and the top findings.
 - Suggested next step: run `/winai-spec` to create a roadmap and phase specs, or `/winai-bug` to log an issue.
+- **Daily Log (`hold-log`):** If `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.

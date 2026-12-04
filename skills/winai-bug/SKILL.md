@@ -52,3 +52,4 @@ Present a concise summary to the user with:
 - Assigned Bug ID (`BUG-XXX`), severity, and clickable link to `winai/bugs.md`.
 - Summary of the root cause hypothesis and proposed fix tasks.
 - Next step: tell the user they can refine the entry or run `/winai-execute bug BUG-XXX` when ready to implement the fix.
+- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.

@@ -7,6 +7,10 @@
 
 - [ ] **summarize_output** — Check (`[x]`) to make every primary WinAI workflow return a short, high-level summary in its chat reply to you. Does **not** apply to subagents, swarm workers, or `winai/` files—the parent/orchestrator always receives full subagent details and writes complete state files.
 
+## Logging
+
+- [x] **hold-log** — Check (`[x]`, default) to automatically log each WinAI request and response summary to `winai/logs/YYYY.MM.DD.md` (e.g., `winai/logs/2026.12.05.md`; creates a new file each day). Uncheck (`[ ]`) to disable daily logging.
+
 ## Post-Execute Automation
 
 - [ ] **auto_run_tests** — Check (`[x]`) to automatically run `/winai-tests` right after `/winai-execute` finishes a phase or bug, instead of asking first.

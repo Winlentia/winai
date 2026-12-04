@@ -78,3 +78,4 @@ Once the user gives permission (incorporating any adjustments they requested):
    - **Verification Criteria:** Exact build/typecheck/lint/test commands (drawn from `winai/context.md`) plus functional acceptance checks required before marking the phase `[x]`.
 4. Verify all links in `winai/roadmap.md` match the generated `winai/phases/phase-XX-<slug>.md` filenames.
 5. Summarize the created/updated files with clickable links and tell the user the exact command to begin execution (e.g., `/winai-execute phase 1`).
+6. **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.

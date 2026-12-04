@@ -37,6 +37,7 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
    - If `winai/settings.md` is missing: create it from `settings-template.md`.
    - If it exists, preserve all existing user values and model choices, and add anything missing from `settings-template.md`:
      - Missing `## Output` section or `- [ ] **summarize_output**` toggle → add it (unchecked `- [ ]` by default).
+     - Missing `## Logging` section or `- [x] **hold-log**` toggle → add it (checked `- [x]` by default, never overwriting an existing user choice).
      - Missing `## Post-Execute Automation` section or `- [ ] **auto_run_tests**` / `- [ ] **auto_run_review**` toggles → add them (unchecked `- [ ]` by default).
      - Missing `### Task Execution (\`/winai-execute task <ID>\` Only)` subsection or any of its 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`) → add the missing subsection/toggles (unchecked `- [ ]` by default, never overwriting existing user choices).
      - Missing `## Execution & Token Efficiency` section or missing keys (`max_workers`, `swarm_workspace`, `dedicated_verifier`) → add the missing section/keys with their inline descriptions and defaults from `settings-template.md` (never overwrite existing user values).
@@ -78,7 +79,7 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
    - In `winai/bugs.md` (if present): count open (`## [ ] BUG-`) vs. resolved (`## [x] BUG-`) bugs. For open bugs only, extract ID, title, severity, affected files (brief), and remaining `[ ]` fix tasks count.
    - In `winai/tasks.md` (if present): count open (`## [ ] TASK-`) vs. completed (`## [x] TASK-`) tasks. For open tasks only, extract ID, title, target files (brief), and remaining `[ ]` subtasks count.
 4. **Settings, Design System, Suggestions & Reference Images:**
-   - Report `summarize_output`, `auto_run_tests`, `auto_run_review`, the 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md`.
+   - Report `summarize_output`, `hold-log` (plus daily log file count in `winai/logs/` if present, without bulk-reading logs), `auto_run_tests`, `auto_run_review`, the 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md`.
    - **Token-Optimization Hint (Optional):** Note briefly if all models in `winai/settings.md` are still pinned to `xhigh` (suggesting `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` / `pro` defaults to cut token burn) or if `auto_run_review` is `[x]` (reminding that automatic post-execute review runs on every phase/bug).
    - Check whether `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, and `winai/design/StyleGuideDarkTheme.md` have documented rules or are still blank/template-only (noting which theme style guides are populated).
    - Check whether `winai/suggestions.md` exists and count unchecked `- [ ]` findings.
@@ -118,3 +119,4 @@ Present a clear, scannable Markdown report with clickable file links (respecting
      - Unchecked items in `winai/suggestions.md` → promote bugs via `/winai-bug` or address selected suggestions
      - Accumulated completed phases (`>= 8` `[x]` phases in `winai/roadmap.md`), closed bugs (`>= 10` `[x]` bugs in `winai/bugs.md`), completed tasks (`>= 10` `[x]` tasks in `winai/tasks.md`), or completed suggestions (`>= 10` `[x]` items in `winai/suggestions.md`) → `/winai-archive` to keep active context lean while preserving history
      - All phases & bugs complete with uncommitted work → review & commit changes, or `/winai-spec` for the next milestone.
+7. **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.

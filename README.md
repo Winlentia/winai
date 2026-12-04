@@ -61,8 +61,10 @@ winai/
 ├── roadmap.md                # Concise phase list with [ ] / [x] status
 ├── tasks.md                  # Lightweight features & UI edits tracker (TASK-001, TASK-002...)
 ├── bugs.md                   # Bug tracker with monotonic IDs (BUG-001, BUG-002...)
-├── settings.md               # Toggles (incl. task-only test/review toggles), execution/token-efficiency controls & models
+├── settings.md               # Toggles (summarize_output, hold-log, post-execute & task-only), execution/token-efficiency & models
 ├── suggestions.md            # Read-only security, bug hunter & edge case findings from /winai-reviewer
+├── logs/
+│   └── YYYY.MM.DD.md         # Daily request & short response summary logs (when hold-log is [x])
 ├── ref-image/                # Screenshots, UI mockups, and visual bug evidence
 ├── phases/
 │   └── phase-XX-<slug>.md    # Detailed technical specs, reference images, [ ] subtasks, verification criteria

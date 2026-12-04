@@ -15,7 +15,7 @@ Can be invoked **directly by the user at any time** (with no arguments, with a s
 
 ## Constraints
 
-- **Zero Code Changes:** Neither the reviewer nor its subagents may ever create, edit, or delete application source code, project configurations, or tests. The **only** file this skill writes is `winai/suggestions.md`.
+- **Zero Code Changes:** Neither the reviewer nor its subagents may ever create, edit, or delete application source code, project configurations, or tests. This skill writes only `winai/suggestions.md` (and appends to `winai/logs/YYYY.MM.DD.md` when `hold-log` is `[x]`).
 - **Mandatory Parallel Subagents:** Always run **`edgecasefinder`**, **`bughunter`**, and **`security-checker`** as **three separate read-only subagents launched in parallel in the same turn**. Never run them sequentially and never collapse them into a single inline review pass.
 - **Evidence-Based Findings Only:** Every suggestion recorded in `winai/suggestions.md` must cite exact file paths and line numbers verified from the actual codebase. Filter out speculative noise or style nitpicks.
 - **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and only the target phase/bug/task spec or changed files in scope.
@@ -79,3 +79,4 @@ Present a concise summary to the user with:
 - A clickable link to `winai/suggestions.md`.
 - Finding counts for **Security Checker**, **Bug Hunter**, and **Edge Case Finder** broken down by severity (`Critical / High / Medium / Low`), plus the top 1–3 highest-priority items if any exist.
 - Clear next steps: remind the user that no application code was changed, and they can promote confirmed issues into `winai/bugs.md` with `/winai-bug` or ask to fix selected suggestions.
+- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.

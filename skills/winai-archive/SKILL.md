@@ -128,3 +128,4 @@ Respect `summarize_output` in `winai/settings.md` for conciseness, and report:
 - Target version folder created (`winai/archives/<next_version>/`) and counts of archived phases, tasks, bugs, and suggestions (with clickable links to `winai/archives/INDEX.md`, `winai/archives/<next_version>/`, and `winai/roadmap.md`).
 - Confirmation that `winai/roadmap.md` now starts from **Phase `01`** (noting any renumbered remaining active phases, or that it is ready for a fresh Phase `01`).
 - Confirmation that `winai/ref-image/` was left untouched and no application code was modified.
+- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.
