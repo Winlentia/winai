@@ -15,13 +15,13 @@ Turn user requirements into a structured, phased execution plan stored under `wi
 
 ## Constraints
 
-- **Strict Read-Only Planning:** Never modify application source code, project configs, or tests. Only write inside `winai/` after user approval.
+- **Strict Read-Only Planning:** Never modify application source code, project configs, or tests. Only write planning/spec files inside `winai/` (`winai/roadmap.md`, `winai/phases/phase-XX-<slug>.md`) after user approval. *(Daily logging to `winai/logs/YYYY.MM.DD.md` when `hold-log` is `[x]` is still allowed on every turn, including while waiting for approval.)*
 - **Proactively Ask Undetailed Questions:** Never silently assume missing requirements. Actively check for underspecified details (scope, user flows, UI/UX, data models, APIs, edge cases, constraints) and ask focused clarifying questions before proposing the final plan.
-- **Mandatory Pre-Write Permission Gate:** Always present a short summary of the exact changes planned for `winai/` (files to create/update and concise phase overview) and ask the user for permission to proceed **before** writing or modifying any file inside `winai/` (`winai/roadmap.md` or `winai/phases/phase-XX-<slug>.md`).
+- **Mandatory Pre-Write Permission Gate:** Always present a short summary of the exact changes planned for `winai/` (files to create/update and concise phase overview) and ask the user for permission to proceed **before** writing or modifying any planning/spec file inside `winai/` (`winai/roadmap.md` or `winai/phases/phase-XX-<slug>.md`). This gate does **not** block appending the daily log entry to `winai/logs/YYYY.MM.DD.md` when `winai/` is initialized and `hold-log` is `[x]`.
 - **Master-Detail Split:** Keep `winai/roadmap.md` concise with a `## Pages` inventory (for UI projects: page name/route + 1-line description, including distinct states like empty vs. populated views) and structured per-phase fields (`- [ ] **Phase XX: <Title>**`, `Description`, `Related Pages`, `Reference Images`, and `Detail` link). Put detailed specs, file lists, and subtasks exclusively in `winai/phases/phase-XX-<slug>.md`.
 - **Smart Incremental Updates:** When `winai/roadmap.md` already exists, preserve existing phases (especially completed `[x]` and in-progress phases) and append newly planned phases with the next sequential phase number, unless the user explicitly asks to revise an unstarted phase or replace the roadmap.
 
-## Stage 1: Proposal & Permission (No File Writes Yet)
+## Stage 1: Proposal & Permission (No Roadmap/Phase Writes Yet)
 
 ### 1. Gather Context
 
@@ -40,7 +40,7 @@ Before drafting the roadmap and phase breakdown, actively audit the user's requi
 - **Architecture & Data:** Data models, storage/persistence, API contracts, third-party integrations, or state ownership.
 - **Edge Cases & Constraints:** Permissions/auth, backwards compatibility, migrations, performance targets, or failure handling.
 
-If any meaningful details are missing or ambiguous, **stop and ask focused clarifying questions first** (use `ask_question` with recommended defaults for discrete decisions, or concise numbered questions for open-ended details) and wait for the user's answers before moving to Step 3. Only skip this step if the user's prompt is already fully specified with no meaningful ambiguities, and still list any minor assumptions explicitly in Step 4.
+If any meaningful details are missing or ambiguous, **stop and ask focused clarifying questions first** (use `ask_question` with recommended defaults for discrete decisions, or concise numbered questions for open-ended details) and wait for the user's answers before moving to Step 3—still appending the daily log entry to `winai/logs/YYYY.MM.DD.md` if `winai/` is initialized and `hold-log` is `[x]`. Only skip this step if the user's prompt is already fully specified with no meaningful ambiguities, and still list any minor assumptions explicitly in Step 4.
 
 ### 3. Plan Phases & Summarize `winai/` Changes
 
@@ -61,7 +61,7 @@ Present a **short summary** of the exact changes you are going to make in `winai
 Then explicitly ask the user for permission to proceed:
 > Shall I proceed with writing these changes to `winai/`, or would you like to adjust anything first?
 
-**STOP here.** Do not create or modify any files inside `winai/` until the user grants permission.
+**STOP here.** Do not create or modify `winai/roadmap.md` or `winai/phases/*` until the user grants permission. *(If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md`, still append this turn's time, full user request prompt, and concise 1-sentence—max 3 sentences—summary of the proposal waiting for approval to `winai/logs/YYYY.MM.DD.md` before finishing your turn.)*
 
 ## Stage 2: Apply Approved Changes to `winai/`
 
