@@ -12,7 +12,7 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
   - `winai/bugs.md`
   - `winai/settings.md` (model settings, execution/token-efficiency controls, `summarize_output`, `hold-log`, phase/bug post-execute toggles `auto_run_tests` / `auto_run_review`, and task-only post-execute toggles `task_auto_run_tests` / `task_auto_run_review` / `task_disable_run_tests` / `task_disable_run_review`)
   - `winai/suggestions.md` (read-only edge case, bug hunter, and security checker review suggestions from `/winai-reviewer`)
-  - `winai/logs/YYYY.MM.DD.md` (daily append-only request & short response summary logs when `hold-log` is `[x]` in `winai/settings.md`, e.g., `2026.12.05.md`)
+  - `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` & `winai/logs/YYYY-MM-DD/images/` (daily append-only activity & attached-image logs when `hold-log` is `[x]` in `winai/settings.md`)
   - `winai/phases/phase-XX-<slug>.md`
   - `winai/archives/` (`INDEX.md` compact memory ledger across versions, `version<N>/` self-contained versioned snapshots holding `roadmap.md`, `phases/`, `tasks.md`, `bugs.md`, and `suggestions.md`)
   - `winai/ref-image/` (screenshots, UI mockups, and visual bug evidence referenced by phases, tasks, or bugs)
@@ -27,7 +27,7 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
 ## 3. Strict Read-Only Planning
 
 - `/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, and `/winai-reviewer` must **never** create, edit, or delete application source code, project configuration, or tests outside `winai/`.
-- `/winai-architect` is strictly read-only across the entire workspace (including all `winai/` planning/state files), with the sole exception of appending to `winai/logs/YYYY.MM.DD.md` when `winai/` is initialized and `hold-log` is `[x]`.
+- `/winai-architect` is strictly read-only across the entire workspace (including all `winai/` planning/state files), with the sole exception of appending to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (and saving attached images under `winai/logs/YYYY-MM-DD/images/`) when `winai/` is initialized and `hold-log` is `[x]`.
 - `/winai-status` is strictly read-only outside `winai/`, and inside `winai/` may **only** add missing WinAI template files, sections, settings keys, or fields (preserving all existing user settings, statuses, and content) and report what updates were implemented.
 - Planning, bug-logging, and review workflows only inspect the codebase and write state files inside `winai/`, then wait for explicit user approval before moving to implementation.
 
@@ -60,14 +60,23 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
   - If `- [x] **summarize_output**` (checked `[x]`) is set: keep your **user-facing reply** concise and scannable (brief outcome/status, key counts, clickable links to modified/created files, pass/fail result, and next command or required question—omit verbose prose, long tables, and raw logs).
   - **Never summarize internally or in state files:** Subagents, swarm workers, and verifiers MUST always return **full, complete details** (all findings, diffs, `file:line` citations, and command outputs) to the parent/orchestrator agent, and all `winai/` files (`context.md`, `roadmap.md`, `phases/*.md`, `tasks.md`, `bugs.md`, `suggestions.md`, `design/*.md`) MUST always keep full technical detail regardless of this setting.
   - If `- [ ] **summarize_output**` is unchecked (default) or `winai/settings.md` is missing: provide normal detailed user-facing responses.
-- **Daily Activity Logging (`winai/settings.md` → `hold-log`):** When a workspace has `winai/` initialized and `- [x] **hold-log**` is checked (the default if the key is missing is `[x]`), **every** primary WinAI agent/workflow (`/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, `/winai-execute`, `/winai-tests`, `/winai-reviewer`) MUST append an entry to `winai/logs/YYYY.MM.DD.md` (using the current local date, e.g., `winai/logs/2026.12.05.md`; create `winai/logs/` and the new day's file automatically on a new day) before finishing **every** turn—including intermediate turns that pause to ask clarifying questions or wait for permission to proceed (such as `/winai-spec` Stage 1 or `/winai-archive` confirmation):
-  - Entry format:
-    ```markdown
-    ## HH:MM
+- **Daily Activity & Image Logging (`winai/settings.md` → `hold-log`):** When a workspace has `winai/` initialized and `- [x] **hold-log**` is checked (the default if the key is missing is `[x]`), **every** primary WinAI agent/workflow (`/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, `/winai-execute`, `/winai-tests`, `/winai-reviewer`) MUST append a log entry before finishing **every** turn—including intermediate turns that pause to ask clarifying questions or wait for permission to proceed (such as `/winai-spec` Stage 1 or `/winai-archive` confirmation):
+  1. **Daily Folder & File:** Append to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (using the current local date; automatically create `winai/logs/YYYY-MM-DD/` and start new daily files with `# Logs — YYYY-MM-DD`).
+  2. **Attached Images:** Whenever the user attaches one or more images in a turn:
+     - Save each image to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg` using the request's local `HH.MM.SS` timestamp (convert PNG/WebP to JPEG via `sips -s format jpeg` on macOS, or equivalent on other platforms, and append `-2`, `-3`, etc. if multiple images share the same timestamp).
+     - Embed the image(s) in that turn's log entry using `![HH.MM.SS](./images/HH.MM.SS.jpg)`.
+  3. **Exact Entry Format:**
+     ```markdown
+     ## YYYY-MM-DD HH:MM
 
-    - **Request:** <Full verbatim user request prompt / context>
-    - **Response Summary:** <Concise summary of what was returned/done — aim for 1 sentence whenever possible, hard cap of 3 sentences max>
-    ```
-  - If `- [ ] **hold-log**` is unchecked in `winai/settings.md`, skip logging completely (do not create or append to `winai/logs/`).
-  - Treat `winai/logs/` as append-only during routine workflows—never bulk-read past daily logs unless the user explicitly asks to inspect them.
+     - **Request:** <Full verbatim user request>
+     - **Images:** ![HH.MM.SS](./images/HH.MM.SS.jpg) *(only include when image(s) were attached)*
+     - **Commands:** <Key commands run or suggested, or `None`>
+     - **Response Summary:** <Concise 1–3 sentence summary of what was returned or done — aim for 1 sentence whenever possible>
+     ```
+  4. **Rules:**
+     - If `- [ ] **hold-log**` is unchecked in `winai/settings.md`, skip logging completely (do not create or append to `winai/logs/`).
+     - Treat `winai/logs/` as strictly append-only — never overwrite or delete previous entries.
+     - Always record the sending date/time (`YYYY-MM-DD HH:MM`) and the full verbatim user request.
+     - Do not bulk-read past daily logs unless the user explicitly asks to inspect them.
 - **Git Discipline:** Do not automatically run `git commit` or `git push` during WinAI workflows; leave commits to the user.

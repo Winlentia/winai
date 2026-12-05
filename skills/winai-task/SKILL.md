@@ -57,4 +57,4 @@ Respect `summarize_output` in `winai/settings.md`, and present a concise summary
 - Assigned Task ID (`TASK-XXX`), target files, and clickable link to `winai/tasks.md`.
 - Brief summary of the planned subtasks (and any linked reference images).
 - Next step: tell the user they can refine the entry or run `/winai-execute task TASK-XXX` when ready to implement it.
-- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.
+- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

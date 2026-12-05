@@ -60,6 +60,14 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
    - On the **first unchecked phase** file in `winai/phases/` (if one exists) missing `## Reference Images`, add `## Reference Images\n\nNone` right before `## Technical Specification` (matching [phase-template.md](../winai-spec/references/phase-template.md)).
    - On open `## [ ] BUG-XXX:` entries in `winai/bugs.md` (if `bugs.md` exists) missing `- **Reference Images:**`, add `- **Reference Images:** None` right after `- **Affected Files:**` (matching [bugs-template.md](../winai-bug/references/bugs-template.md)). Never edit closed `[x]` bugs.
    - On open `## [ ] TASK-XXX:` entries in `winai/tasks.md` (if `tasks.md` exists) missing `- **Reference Images:**`, add `- **Reference Images:** None` right after `- **Target Files:**` (matching [tasks-template.md](../winai-task/references/tasks-template.md)). Never edit completed `[x]` tasks.
+6. **Daily Logs Format Migration (`winai/logs/` — Lossless Conversion Only):**
+   - Only inspect `winai/logs/` if the directory already exists (never create `winai/logs/` from scratch if absent).
+   - If any legacy flat log files exist directly under `winai/logs/` (such as `winai/logs/YYYY.MM.DD.md` or `winai/logs/YYYY-MM-DD.md`), convert and move each one losslessly into `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (creating `winai/logs/YYYY-MM-DD/`; if `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` already exists, merge chronologically without losing or duplicating any entry, then remove the old flat file).
+   - For any migrated log file—and any existing `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` that uses an older format (check headers/structure briefly without bulk-analyzing log content)—convert it to the canonical format in `rules/AGENTS.md` while preserving all original timestamps, verbatim requests, images, and response summaries:
+     - Ensure the file starts with `# Logs — YYYY-MM-DD`.
+     - Convert `## HH:MM` entry headings to `## YYYY-MM-DD HH:MM` (using that file's `YYYY-MM-DD` date).
+     - Ensure each entry includes `- **Request:** ...`, optional `- **Images:** ...` (only if images were present; move/adjust any relative image paths into `./images/` if needed), `- **Commands:** None` (if missing, inserted right before `- **Response Summary:**`), and `- **Response Summary:** ...`.
+   - Record every migrated/converted log file under `WinAI updates implemented`.
 
 Keep an exact list of every addition applied inside `winai/` (or note that everything is already up to date).
 
@@ -119,4 +127,4 @@ Present a clear, scannable Markdown report with clickable file links (respecting
      - Unchecked items in `winai/suggestions.md` → promote bugs via `/winai-bug` or address selected suggestions
      - Accumulated completed phases (`>= 8` `[x]` phases in `winai/roadmap.md`), closed bugs (`>= 10` `[x]` bugs in `winai/bugs.md`), completed tasks (`>= 10` `[x]` tasks in `winai/tasks.md`), or completed suggestions (`>= 10` `[x]` items in `winai/suggestions.md`) → `/winai-archive` to keep active context lean while preserving history
      - All phases & bugs complete with uncommitted work → review & commit changes, or `/winai-spec` for the next milestone.
-7. **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's time, full user request prompt, and concise 1-sentence (max 3 sentences) response summary to `winai/logs/YYYY.MM.DD.md`.
+7. **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

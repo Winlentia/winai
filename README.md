@@ -64,7 +64,9 @@ winai/
 ├── settings.md               # Toggles (summarize_output, hold-log, post-execute & task-only), execution/token-efficiency & models
 ├── suggestions.md            # Read-only security, bug hunter & edge case findings from /winai-reviewer
 ├── logs/
-│   └── YYYY.MM.DD.md         # Daily request & short response summary logs (when hold-log is [x])
+│   └── YYYY-MM-DD/
+│       ├── YYYY-MM-DD.md     # Daily append-only request, commands & short response summary log (when hold-log is [x])
+│       └── images/           # Attached turn images saved as {HH.MM.SS}.jpg and embedded in the daily log
 ├── ref-image/                # Screenshots, UI mockups, and visual bug evidence
 ├── phases/
 │   └── phase-XX-<slug>.md    # Detailed technical specs, reference images, [ ] subtasks, verification criteria
