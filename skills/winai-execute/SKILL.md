@@ -44,6 +44,7 @@ Route execution to a planned phase, tracked bug, or lightweight task, divide ind
     - First handle `/winai-tests`: if `task_disable_run_tests` is `[x]`, skip silently without asking (takes precedence over `task_auto_run_tests`); else if `task_auto_run_tests` is `[x]`, run automatically without asking; else ask via `ask_question`.
     - Second handle `/winai-reviewer`: if `task_disable_run_review` is `[x]`, skip silently without asking (takes precedence over `task_auto_run_review`); else if `task_auto_run_review` is `[x]`, run automatically without asking; else ask via `ask_question`.
   - **Prompt Format (Required on Every `ask_question` for Tests / Review):** Always include a **very short 1-sentence detail** of what was just executed plus **`WinAI Suggestion: Yes` or `WinAI Suggestion: No`** (with a brief 2–5 word reason) directly in the question text, and place `(Recommended)` first on the option matching your suggestion (`Yes` for logic, APIs, auth/security, state, bug fixes, or non-trivial UI behavior; `No` for purely cosmetic/copy/CSS/doc tweaks or already-covered trivial edits).
+    - **Code Coverage on `/winai-tests` Prompts:** On every `/winai-tests` prompt, also include the current **code coverage for the changes** (e.g., `Coverage: 90% of changed code is covered right now` if a coverage tool/flag reported it during the Verification Gate or can be read cheaply from the runner; otherwise a concise file-level ratio such as `Coverage: 2/4 changed files tested` or `Coverage: 0% (no tests for changed files yet)`). When changed code already has high passing coverage (e.g., `>= 85–90%`) with no major untested edge cases, set `WinAI Suggestion: No` and place `(Recommended)` on `"No — skip tests for now"`.
 
 ## Step 1: Parse & Route Target
 
@@ -153,7 +154,7 @@ Only after all subtasks are `- [x]` and the Verification Gate passes:
 6. **Step 6A — Run or Ask `/winai-tests` First:** Read `winai/settings.md` (if present):
    - If `- [x] **auto_run_tests**` is checked: tell the user in one line that `/winai-tests phase <NN>` is starting automatically per `winai/settings.md`, and immediately read and execute the `winai-tests` skill targeting Phase `<NN>` (Mode 2).
    - Otherwise (`[ ]` or missing): call `ask_question` with:
-     - Question: `"Phase <NN>: <Very short 1-sentence detail of what was executed>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests phase <NN> now?"`
+     - Question: `"Phase <NN>: <Very short 1-sentence detail of what was executed>. Coverage: <X% on changed files | N/M changed files tested>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests phase <NN> now?"`
      - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
        - When `Yes`: `"(Recommended) Yes — run /winai-tests phase <NN> now"`, `"No — skip tests for now"`
        - When `No`: `"(Recommended) No — skip tests for now"`, `"Yes — run /winai-tests phase <NN> now"`
@@ -213,7 +214,7 @@ Only after all Fix Tasks are `- [x]` and the Verification Gate passes:
 4. **Step 4A — Run or Ask `/winai-tests` First:** Read `winai/settings.md` (if present):
    - If `- [x] **auto_run_tests**` is checked: tell the user in one line that `/winai-tests` is starting automatically per `winai/settings.md`, and immediately read and execute the `winai-tests` skill scoped to `BUG-<NNN>`'s modified files and fix behavior (Mode 2/3).
    - Otherwise (`[ ]` or missing): call `ask_question` with:
-     - Question: `"BUG-<NNN>: <Very short 1-sentence detail of what was fixed>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests now?"`
+     - Question: `"BUG-<NNN>: <Very short 1-sentence detail of what was fixed>. Coverage: <X% on changed files | N/M changed files tested>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests now?"`
      - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
        - When `Yes`: `"(Recommended) Yes — run /winai-tests now"`, `"No — skip tests for now"`
        - When `No`: `"(Recommended) No — skip tests for now"`, `"Yes — run /winai-tests now"`
@@ -272,7 +273,7 @@ Only after all subtasks are `- [x]` and the Verification Gate passes:
    - If `- [x] **task_disable_run_tests**` is checked: skip `/winai-tests` silently without asking (takes precedence even if `task_auto_run_tests` is also checked).
    - Else if `- [x] **task_auto_run_tests**` is checked: tell the user in one line that `/winai-tests` is starting automatically per `winai/settings.md` (`task_auto_run_tests`), and immediately read and execute the `winai-tests` skill scoped to `TASK-<NNN>`'s modified files and behavior (Mode 2/3).
    - Otherwise (both `[ ]` or missing): call `ask_question` with:
-     - Question: `"TASK-<NNN>: <Very short 1-sentence detail of what was executed>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests now?"`
+     - Question: `"TASK-<NNN>: <Very short 1-sentence detail of what was executed>. Coverage: <X% on changed files | N/M changed files tested>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests now?"`
      - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
        - When `Yes`: `"(Recommended) Yes — run /winai-tests now"`, `"No — skip tests for now"`
        - When `No`: `"(Recommended) No — skip tests for now"`, `"Yes — run /winai-tests now"`
