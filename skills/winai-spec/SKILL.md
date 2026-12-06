@@ -77,5 +77,8 @@ Once the user gives permission (incorporating any adjustments they requested):
    - **Tasks:** Ordered, atomic `- [ ]` subtasks concrete enough to execute sequentially without guesswork. If the phase introduces or changes design system tokens, styling rules, or theme palettes, include an explicit `- [ ]` task to document those changes in `winai/design/DesignSystem.md` and/or `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`.
    - **Verification Criteria:** Exact build/typecheck/lint/test commands (drawn from `winai/context.md`) plus functional acceptance checks required before marking the phase `[x]`.
 4. Verify all links in `winai/roadmap.md` match the generated `winai/phases/phase-XX-<slug>.md` filenames.
-5. Summarize the created/updated files with clickable links and tell the user the exact command to begin execution (e.g., `/winai-execute phase 1`).
+5. Summarize the created/updated files with clickable links and provide the exact next execution command in its own fenced code block so the user can copy it with one click (e.g., `/winai-execute phase 1`):
+   ```text
+   /winai-execute phase <next>
+   ```
 6. **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

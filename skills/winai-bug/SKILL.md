@@ -51,5 +51,8 @@ Append the new entry using the canonical format in [references/bugs-template.md]
 Present a concise summary to the user with:
 - Assigned Bug ID (`BUG-XXX`), severity, and clickable link to `winai/bugs.md`.
 - Summary of the root cause hypothesis and proposed fix tasks.
-- Next step: tell the user they can refine the entry or run `/winai-execute bug BUG-XXX` when ready to implement the fix.
+- Next step: tell the user they can refine the entry or execute it when ready, and print the exact execution command in its own fenced code block so it can be copied with one click:
+  ```text
+  /winai-execute bug BUG-XXX
+  ```
 - **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
