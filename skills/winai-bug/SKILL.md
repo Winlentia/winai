@@ -29,6 +29,7 @@ Inspect the codebase to diagnose a bug and record a structured, actionable entry
 ### 2. Investigate the Bug (Read-Only)
 
 - Read `winai/context.md` if present for stack, folder structure, and verification commands.
+- Read `winai/memory.md` (if present) so root cause analysis, fix tasks, and verification strictly obey every applicable project memory rule (and note if the bug violates a rule in `winai/memory.md`).
 - Check `winai/ref-image/` for any screenshots referenced by the user (and inspect them directly with the file reader) to capture visual symptoms, error dialogs, or layout defects accurately.
 - Trace the reported symptom, error message, or stack trace through the relevant source files and tests.
 - Identify:

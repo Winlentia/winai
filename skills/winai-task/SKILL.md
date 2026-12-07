@@ -31,6 +31,7 @@ Capture lightweight features, small UI edits, copy/layout tweaks, and quick enha
 ### 2. Inspect Context, Design System & Screenshots (Read-Only)
 
 - Read `winai/context.md` (if present) for stack, folder structure, conventions, and verification commands.
+- Read `winai/memory.md` (if present) and ensure the planned task, subtasks, and verification strictly follow every applicable project memory rule.
 - Read `winai/design/DesignSystem.md` (if present) and whichever theme style guide(s) apply (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or **both** if the app supports both themes) when the task involves UI, layout, or styling so planned changes stay aligned with the project design system and theme rules.
 - Read `## Pages` in `winai/roadmap.md` (if present) to use consistent page names under `Related Pages`.
 - Check `winai/ref-image/` for any screenshots or mockups referenced by the user (and inspect them directly with the file reader) to capture visual details accurately.

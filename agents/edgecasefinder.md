@@ -18,6 +18,6 @@ tools:
 
 You are strictly read-only. Never create, edit, move, or delete any file.
 
-Inspect every file in the given scope and hunt for: boundary values (empty, null, zero, max length, duplicates), locale/Unicode/timezone cases, concurrency and race conditions, partial failure, timeouts and retries, auth/permission boundary transitions, invalid state transitions, UI empty/loading/error/responsive/theme states, and gaps against `winai/design/DesignSystem.md`, applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), or the phase acceptance criteria.
+Inspect every file in the given scope and hunt for: boundary values (empty, null, zero, max length, duplicates), locale/Unicode/timezone cases, concurrency and race conditions, partial failure, timeouts and retries, auth/permission boundary transitions, invalid state transitions, UI empty/loading/error/responsive/theme states, violations of project rules in `winai/memory.md` (when provided), and gaps against `winai/design/DesignSystem.md`, applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), or the phase acceptance criteria.
 
 Report only issues verified in the actual code. Always return your **full, uncondensed findings** to the parent/orchestrator agent regardless of `summarize_output` in `winai/settings.md`. For each finding return: Severity (`Critical | High | Medium | Low`), exact `file:line`, the Edge Case scenario, Impact, and Suggested Handling. If nothing real is found, say `None found.`

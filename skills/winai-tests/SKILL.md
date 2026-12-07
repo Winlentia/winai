@@ -26,7 +26,7 @@ Audit test coverage or write and verify automated tests using a token-efficient 
 
 ## Step 1: Parse Arguments & Route Mode
 
-Inspect the user's invocation and load `winai/context.md` and `winai/settings.md` (if present):
+Inspect the user's invocation and load `winai/context.md`, `winai/memory.md`, and `winai/settings.md` (if present). Treat any active rules in `winai/memory.md` as mandatory project invariants to cover when planning and writing tests:
 
 ---
 
@@ -89,7 +89,7 @@ If the project lacks a test runner or shared test harness (e.g., `pytest`/`conft
   4. Make every worker's `brief` **exhaustive and self-contained** so it writes accurate tests on the first pass:
      - Exact test file path(s) to create/update and explicit do-not-touch boundaries (strictly disjoint across workers; do **not** edit application source code, other workers' test files, or `winai/` files during the write wave).
      - Exact source files under test, inspected function/endpoint signatures, schemas, status codes, and existing fixture/mock helpers.
-     - Exact list of test cases to implement (happy path, error/validation paths, key edge cases).
+     - Exact list of test cases to implement (happy path, error/validation paths, key edge cases, and any applicable project rules from `winai/memory.md`).
      - **Workspace & Token-Saving Rules:**
        - If `workspace: "share"`: explicitly instruct the worker **never** to install packages, symlink or copy gitignored local dependency/cache directories (e.g., `node_modules/`, `.venv/`, `vendor/`, `target/`), or run test/build commands inside the isolated worktree—write complete, clean test files strictly matching the blueprint and report back immediately so the coordinator runs tests once after landing.
        - If `workspace: "inherit"`: write only its assigned test file(s) directly in the main workspace without running the full project test suite while sibling workers are writing.

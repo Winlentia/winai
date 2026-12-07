@@ -43,24 +43,26 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
      - Missing `## Execution & Token Efficiency` section or missing keys (`max_workers`, `swarm_workspace`, `dedicated_verifier`) → add the missing section/keys with their inline descriptions and defaults from `settings-template.md` (never overwrite existing user values).
      - Missing model keys (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) or missing key descriptions under `## What Each Setting Controls` → add only the missing key(s)/descriptions with template defaults (never alter existing model values).
      - Missing or outdated `## Valid Models (Copy & Paste)` list → add/append any missing model IDs from `settings-template.md`.
-2. **`winai/design/` (Design System & Theme Style Guides) & `winai/ref-image/`:**
+2. **`winai/memory.md` (compare with [memory-template.md](../winai-init/references/memory-template.md)):**
+   - If `winai/memory.md` is missing: create it from `memory-template.md` and record it under `WinAI updates implemented`. If it already exists, leave it completely untouched (never overwrite or edit user rules).
+3. **`winai/design/` (Design System & Theme Style Guides) & `winai/ref-image/`:**
    - Ensure `winai/design/` exists.
    - If legacy `winai/DESIGN.md` or `winai/DesignSystem.md` exists at the root of `winai/` and `winai/design/DesignSystem.md` does **not** exist: move it into `winai/design/DesignSystem.md` (preserving all existing user content verbatim) and report the migration under `WinAI updates implemented`. Similarly, move any root-level `winai/StyleGuideWhiteTheme.md` or `winai/StyleGuideDarkTheme.md` into `winai/design/` if the target does not already exist.
    - If `winai/design/DesignSystem.md` is missing: create it with `> All design system rules and changes should be documented in this file.`. (If it exists, leave it untouched.)
    - If `winai/design/StyleGuideWhiteTheme.md` is missing: create it with `> White (light) theme style guide — document or paste light-theme colors, surfaces, borders, and styling tokens here (optional if the app is dark-only).`. (If it exists, leave it untouched.)
    - If `winai/design/StyleGuideDarkTheme.md` is missing: create it with `> Dark theme style guide — document or paste dark-theme colors, surfaces, borders, and styling tokens here (optional if the app is light-only).`. (If it exists, leave it untouched.)
    - If `winai/ref-image/` is missing: create `winai/ref-image/.gitkeep`. (Never touch existing images.)
-3. **`winai/context.md` (compare with [context-template.md](../winai-init/references/context-template.md)):**
+4. **`winai/context.md` (compare with [context-template.md](../winai-init/references/context-template.md)):**
    - If `winai/context.md` exists and lacks any canonical top-level section from `context-template.md` (e.g., `## Verification Commands`, `## Findings`, `## Notes & Decisions`), append the missing section header/placeholder cleanly at the end without altering existing content.
-4. **`winai/roadmap.md` (compare with [roadmap-template.md](../winai-spec/references/roadmap-template.md)):**
+5. **`winai/roadmap.md` (compare with [roadmap-template.md](../winai-spec/references/roadmap-template.md)):**
    - If `winai/roadmap.md` exists:
      - If `## Pages` is missing, add a `## Pages` section above `## Phases` with `<!-- Added by WinAI template sync; populate via /winai-spec if applicable. -->`.
      - If any phase entry uses an older single-line format missing structured fields (`Description`, `Related Pages`, `Reference Images`, `Detail`), add the missing field lines (using `[]` for `Related Pages` / `Reference Images`) while preserving the exact checkbox (`[ ]`/`[x]`), phase number/title, summary text, and `Detail` link.
-5. **Active Unchecked Phase, Open Bugs & Open Tasks (Additive Field Check Only):**
+6. **Active Unchecked Phase, Open Bugs & Open Tasks (Additive Field Check Only):**
    - On the **first unchecked phase** file in `winai/phases/` (if one exists) missing `## Reference Images`, add `## Reference Images\n\nNone` right before `## Technical Specification` (matching [phase-template.md](../winai-spec/references/phase-template.md)).
    - On open `## [ ] BUG-XXX:` entries in `winai/bugs.md` (if `bugs.md` exists) missing `- **Reference Images:**`, add `- **Reference Images:** None` right after `- **Affected Files:**` (matching [bugs-template.md](../winai-bug/references/bugs-template.md)). Never edit closed `[x]` bugs.
    - On open `## [ ] TASK-XXX:` entries in `winai/tasks.md` (if `tasks.md` exists) missing `- **Reference Images:**`, add `- **Reference Images:** None` right after `- **Target Files:**` (matching [tasks-template.md](../winai-task/references/tasks-template.md)). Never edit completed `[x]` tasks.
-6. **Daily Logs Format Migration (`winai/logs/` — Lossless Conversion Only):**
+7. **Daily Logs Format Migration (`winai/logs/` — Lossless Conversion Only):**
    - Only inspect `winai/logs/` if the directory already exists (never create `winai/logs/` from scratch if absent).
    - If any legacy flat log files exist directly under `winai/logs/` (such as `winai/logs/YYYY.MM.DD.md` or `winai/logs/YYYY-MM-DD.md`), convert and move each one losslessly into `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (creating `winai/logs/YYYY-MM-DD/`; if `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` already exists, merge chronologically without losing or duplicating any entry, then remove the old flat file).
    - For any migrated log file—and any existing `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` that uses an older format (check headers/structure briefly without bulk-analyzing log content)—convert it to the canonical format in `rules/AGENTS.md` while preserving all original timestamps, verbatim requests, images, and response summaries:
@@ -86,8 +88,9 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
 3. **Bug & Task Trackers (`winai/bugs.md` & `winai/tasks.md`):**
    - In `winai/bugs.md` (if present): count open (`## [ ] BUG-`) vs. resolved (`## [x] BUG-`) bugs. For open bugs only, extract ID, title, severity, affected files (brief), and remaining `[ ]` fix tasks count.
    - In `winai/tasks.md` (if present): count open (`## [ ] TASK-`) vs. completed (`## [x] TASK-`) tasks. For open tasks only, extract ID, title, target files (brief), and remaining `[ ]` subtasks count.
-4. **Settings, Design System, Suggestions & Reference Images:**
+4. **Settings, Project Memory, Design System, Suggestions & Reference Images:**
    - Report `summarize_output`, `hold-log` (plus daily log file count in `winai/logs/` if present, without bulk-reading logs), `auto_run_tests`, `auto_run_review`, the 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md`.
+   - Read `winai/memory.md` (if present) and report whether active project rules are configured (e.g., count of active rules, or template-only/empty).
    - **Token-Optimization Hint (Optional):** Note briefly if all models in `winai/settings.md` are still pinned to `xhigh` (suggesting `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` / `pro` defaults to cut token burn) or if `auto_run_review` is `[x]` (reminding that automatic post-execute review runs on every phase/bug).
    - Check whether `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, and `winai/design/StyleGuideDarkTheme.md` have documented rules or are still blank/template-only (noting which theme style guides are populated).
    - Check whether `winai/suggestions.md` exists and count unchecked `- [ ]` findings.
@@ -107,7 +110,7 @@ Present a clear, scannable Markdown report with clickable file links (respecting
 2. **Whole Project Summary & Where We Are Right Now:**
    - Concise summary of what the project is, current milestone/phase status (`X / Y` phases done, active phase & subtask progress, open bugs, pending review suggestions), configured settings, and git working-tree status.
 3. **General Whole Project Structure (from `winai/`):**
-   - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`], `roadmap.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
+   - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `memory.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`], `roadmap.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
 4. **Phases, Tasks & Bugs Breakdown:**
    - Compact status list of all phases (`[x]` / `[ ]`, active subtask counts, any un-specced phases).
    - Compact list/table of open light tasks from `winai/tasks.md` (if `tasks.md` exists).

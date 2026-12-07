@@ -12,8 +12,8 @@ Analyze the current workspace codebase and generate (or incrementally refresh) `
 
 ## Constraints
 
-- **Read-Only Outside `winai/`:** Never modify application code, configs, or tests. Only create or update files inside `winai/` (`winai/context.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, `winai/settings.md`, and the `winai/ref-image/` folder).
-- **Smart Incremental Update:** If `winai/context.md` already exists, refresh auto-discovered facts while preserving user-authored content under `## Notes & Decisions` and any explicit manual annotations. Never overwrite an existing `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, or `winai/design/StyleGuideDarkTheme.md`, and never delete or overwrite existing images inside `winai/ref-image/`.
+- **Read-Only Outside `winai/`:** Never modify application code, configs, or tests. Only create or update files inside `winai/` (`winai/context.md`, `winai/memory.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, `winai/settings.md`, and the `winai/ref-image/` folder).
+- **Smart Incremental Update:** If `winai/context.md` already exists, refresh auto-discovered facts while preserving user-authored content under `## Notes & Decisions` and any explicit manual annotations. Never overwrite an existing `winai/memory.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, or `winai/design/StyleGuideDarkTheme.md`, and never delete or overwrite existing images inside `winai/ref-image/`.
 
 ## Procedure
 
@@ -31,9 +31,10 @@ Read key repository files in parallel to build a complete, accurate picture:
 - **Architecture & Conventions:** Sample 2-4 representative source files and entry points to observe naming conventions, module organization, error-handling patterns, state management, and coding style.
 - **Missing Setup & Tech Debt:** Note absent tests, missing linters/formatters, broken/missing docs, outdated configs, security hygiene gaps, or structural debt.
 
-### 3. Initialize `winai/ref-image/`, `winai/design/`, and Write or Update `winai/context.md`
+### 3. Initialize `winai/ref-image/`, `winai/design/`, `winai/memory.md`, and Write or Update `winai/context.md`
 
 - Ensure `winai/ref-image/` exists for user-supplied screenshots, UI mockups, and visual bug evidence (if the folder does not exist yet, create `winai/ref-image/.gitkeep`; if it already exists, leave its contents untouched).
+- Ensure `winai/memory.md` exists: if it does **not** exist yet, create it from [references/memory-template.md](./references/memory-template.md) so the user can add persistent project-specific rules (e.g., UX invariants or domain constraints) that every WinAI command will always read and obey. If `winai/memory.md` already exists, leave it completely untouched.
 - Ensure `winai/design/DesignSystem.md` exists: if it does **not** exist yet, create it containing only the first-line notice:
   ```markdown
   > All design system rules and changes should be documented in this file.
@@ -67,6 +68,7 @@ Ensure these sections are accurate, concrete, and concise:
 Respond concisely to the user with:
 - A clickable link to `winai/context.md` and whether it was created fresh or incrementally refreshed.
 - Confirmation that `winai/settings.md` exists and tell the user they can configure `summarize_output`, `hold-log` (enabled by default; logs daily activity and attached images to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md`), `auto_run_tests`, `auto_run_review`, task-only toggles, execution/token-efficiency settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model` — noting that if any listed model ID is deprecated or not found in Antigravity, WinAI automatically falls back to `inherit`) there.
+- Confirmation that `winai/memory.md` is ready (tell the user they can add persistent project-specific rules there—e.g., `"When deleting any item, always show a confirmation dialog first"`—and every WinAI command will always read and follow them).
 - Confirmation that `winai/design/` (`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md` — populate either theme file or both depending on which themes the app supports) and `winai/ref-image/` (for screenshots or design references) are ready.
 - Key highlights: detected stack, discovered verification commands, and the top findings.
 - Suggested next step: run `/winai-spec` to create a roadmap and phase specs, or `/winai-bug` to log an issue.

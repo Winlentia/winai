@@ -6,6 +6,7 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
 
 - Store all WinAI context, design system, theme style guides, planning, phase specification, lightweight task tracking, bug tracking, review suggestions, and reference image files exclusively under `<workspace>/winai/`:
   - `winai/context.md`
+  - `winai/memory.md` (persistent project-specific rules, UX invariants, and domain constraints always read and obeyed by every WinAI command, swarm worker, and subagent)
   - `winai/design/` (`DesignSystem.md` core design system tokens/rules, `StyleGuideWhiteTheme.md` white/light theme tokens, `StyleGuideDarkTheme.md` dark theme tokens)
   - `winai/roadmap.md`
   - `winai/tasks.md` (lightweight features, small UI edits, and quick enhancements with monotonic `TASK-001` IDs)
@@ -22,7 +23,7 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
 
 - Keep `winai/roadmap.md` concise: a `## Pages` catalog (page name/route + 1-line summary for UI projects) and per-phase entries with checkbox status (`[ ]` / `[x]`), phase number & title, `Description` (1-2 sentence summary), `Related Pages` (`[]` or page name list), `Reference Images` (`[]` or `./ref-image/...` list), and `Detail` link to its phase file.
 - Store detailed architecture, file targets, technical specifications, verification criteria, and granular `- [ ]` subtasks exclusively inside `winai/phases/phase-XX-<slug>.md`.
-- During execution, load only `winai/context.md`, `winai/design/DesignSystem.md` plus the relevant theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and the single target phase file—never bulk-read unrelated phase specifications.
+- During execution, load only `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus the relevant theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and the single target phase file—never bulk-read unrelated phase specifications.
 
 ## 3. Strict Read-Only Planning
 
@@ -54,6 +55,9 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
 
 - **Phase Naming:** Zero-pad phase numbers (`phase-01-<kebab-slug>.md`, `phase-02-<kebab-slug>.md`).
 - **Task & Bug IDs:** Auto-increment monotonically (`TASK-001`, `TASK-002`... and `BUG-001`, `BUG-002`...) from the highest existing ID. Never reuse IDs.
+- **Project Memory (`winai/memory.md` — Always Read & Obey):** Whenever `winai/memory.md` exists in the workspace, **every** primary WinAI workflow (`/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-architect`, `/winai-execute`, `/winai-tests`, `/winai-reviewer`, `/winai-status`) MUST read `winai/memory.md` at the start of the workflow and treat all non-comment rules in it as mandatory, persistent project-specific constraints.
+  - **Propagate to Workers & Subagents:** Whenever `/winai-execute`, `/winai-tests`, or `/winai-reviewer` launches swarm workers or read-only subagents (`edgecasefinder`, `bughunter`, `security-checker`), the parent/orchestrator MUST include the active rules from `winai/memory.md` in every worker brief and subagent prompt so no worker or reviewer ever misses a project memory rule.
+  - **Preserve Permanently:** `/winai-init` and `/winai-status` may create `winai/memory.md` from `memory-template.md` when missing, but MUST NEVER overwrite or delete existing user content in `winai/memory.md`. `/winai-archive` MUST NEVER archive or move `winai/memory.md`.
 - **Design System & Theme Style Guides (`winai/design/`):** Document core design system rules and changes in `winai/design/DesignSystem.md`, white/light theme styling in `winai/design/StyleGuideWhiteTheme.md`, and dark theme styling in `winai/design/StyleGuideDarkTheme.md`. A user may populate only one theme file or both. `/winai-spec`, `/winai-task`, `/winai-execute`, and `/winai-reviewer` must consult `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (white only, dark only, or **both** when the app supports both themes), and update the relevant file(s) when intentional design/theme changes are made.
 - **Reference Images:** Store screenshots and visual references inside `winai/ref-image/` and link them from `winai/roadmap.md` (`Reference Images: [./ref-image/<file>]`), phase specs (`../ref-image/<file>`), task entries (`./ref-image/<file>`), or bug entries (`./ref-image/<file>`). When referenced images exist during `/winai-execute`, inspect and use them as visual guidance.
 - **Output Summarization (`winai/settings.md` → `summarize_output`):** Before sending the final chat response in **any** primary WinAI workflow (`/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, `/winai-execute`, `/winai-tests`, `/winai-reviewer`), check `winai/settings.md`.

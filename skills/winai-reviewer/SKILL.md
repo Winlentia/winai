@@ -18,7 +18,7 @@ Can be invoked **directly by the user at any time** (with no arguments, with a s
 - **Zero Code Changes:** Neither the reviewer nor its subagents may ever create, edit, or delete application source code, project configurations, or tests. This skill writes only `winai/suggestions.md` (and appends to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` / `winai/logs/YYYY-MM-DD/images/` when `hold-log` is `[x]`).
 - **Mandatory Parallel Subagents:** Always run **`edgecasefinder`**, **`bughunter`**, and **`security-checker`** as **three separate read-only subagents launched in parallel in the same turn**. Never run them sequentially and never collapse them into a single inline review pass.
 - **Evidence-Based Findings Only:** Every suggestion recorded in `winai/suggestions.md` must cite exact file paths and line numbers verified from the actual codebase. Filter out speculative noise or style nitpicks.
-- **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and only the target phase/bug/task spec or changed files in scope.
+- **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and only the target phase/bug/task spec or changed files in scope.
 
 ## Procedure
 
@@ -40,7 +40,7 @@ Route cleanly based on how `/winai-reviewer` was called:
 - **Post-`/winai-execute` handoff:**
   - Combine the completed phase/bug's target files with the changed files from `git status --short`.
 
-Also read `winai/context.md` (if present) and, when UI files are in scope, `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or **both** if the app supports both themes) so all three subagents receive concise project conventions and design/theme rules.
+Also read `winai/context.md` (if present), `winai/memory.md` (if present), and, when UI files are in scope, `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or **both** if the app supports both themes) so all three subagents receive concise project conventions, mandatory project memory rules, and design/theme rules.
 
 ### 2. Read Settings, Then Launch `edgecasefinder`, `bughunter`, and `security-checker` in Parallel
 
@@ -50,13 +50,13 @@ Read `winai/settings.md` (if present) and take `reviewer_model` (stripping any t
 **Step 2B — Launch all three in parallel in the same turn, choosing the route by `reviewer_model`:**
 
 - **Route 1 — Tier value (`pro` [default], `inherit`, `flash`, or `flash_lite`):** call `invoke_subagent` **three times in parallel in the same turn** using the predefined plugin agents (they ship read-only with a locked tool allowlist), passing `Model: <reviewer_model>`:
-  - `invoke_subagent(TypeName: "edgecasefinder", Role: "Edge Case Finder", Model: <reviewer_model>, Prompt: "<scope, file list, context summary, relevant spec/DesignSystem/StyleGuide notes>")`
+  - `invoke_subagent(TypeName: "edgecasefinder", Role: "Edge Case Finder", Model: <reviewer_model>, Prompt: "<scope, file list, context summary, active winai/memory.md rules, relevant spec/DesignSystem/StyleGuide notes>")`
   - `invoke_subagent(TypeName: "bughunter", Role: "Bug Hunter", Model: <reviewer_model>, Prompt: "...")`
   - `invoke_subagent(TypeName: "security-checker", Role: "Security Checker", Model: <reviewer_model>, Prompt: "...")`
 - **Route 2 — Exact model ID (for example `gemini-4-hydrogen-high` or `claude-sonnet-5-5-high`):** `invoke_subagent` and agent files only accept tiers, so exact IDs run through Antigravity `swarm`. This is the only way to pin an exact model.
   1. `swarm(action: "title", title: "WinAI Review: <Scope>")`.
   2. In parallel in the same turn, call `swarm(action: "add", name: "edgecasefinder" | "bughunter" | "security-checker", model: <reviewer_model>, workspace: "inherit", brief: "...")`.
-  3. Each brief is exhaustive and self-contained (fresh workers see no conversation history): include the full role instructions from the matching file in the plugin's `agents/` folder (`agents/<name>.md` body), the exact file list to inspect, a summary of the phase/bug/task acceptance criteria or `git diff --stat` scope, key conventions from `winai/context.md`, `winai/design/DesignSystem.md`, and applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), the exact required output format (`Severity`, `file:line`, details, recommendation), and these hard rules: **read-only, never edit any file, never run write commands, inspect every listed file thoroughly, and post the full uncondensed report to the board when done (always return complete findings to the parent/orchestrator regardless of `summarize_output`).**
+  3. Each brief is exhaustive and self-contained (fresh workers see no conversation history): include the full role instructions from the matching file in the plugin's `agents/` folder (`agents/<name>.md` body), the exact file list to inspect, a summary of the phase/bug/task acceptance criteria or `git diff --stat` scope, key conventions from `winai/context.md`, all active rules from `winai/memory.md` (if present), `winai/design/DesignSystem.md`, and applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), the exact required output format (`Severity`, `file:line`, details, recommendation), and these hard rules: **read-only, never edit any file, never run write commands, inspect every listed file thoroughly, and post the full uncondensed report to the board when done (always return complete findings to the parent/orchestrator regardless of `summarize_output`).**
   4. After all three have reported, `swarm(action: "kill", name: ...)` each worker (they own no changes, so nothing needs landing).
 - **Fallback:** if the configured model is not found, deprecated, unavailable, or out of quota in Antigravity (or if the predefined agents are not found), automatically fall back to `Model: "inherit"` (Route 1; if the agents are missing use `TypeName: "research"` with the role instructions in the prompt) and tell the user in one line.
 
