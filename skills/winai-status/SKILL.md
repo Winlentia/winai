@@ -45,12 +45,13 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
      - Missing or outdated `## Valid Models (Copy & Paste)` list → add/append any missing model IDs from `settings-template.md`.
 2. **`winai/memory.md` (compare with [memory-template.md](../winai-init/references/memory-template.md)):**
    - If `winai/memory.md` is missing: create it from `memory-template.md` and record it under `WinAI updates implemented`. If it already exists, leave it completely untouched (never overwrite or edit user rules).
-3. **`winai/design/` (Design System & Theme Style Guides) & `winai/ref-image/`:**
+3. **`winai/design/` (Design System, Theme Style Guides & Page Designs) & `winai/ref-image/`:**
    - Ensure `winai/design/` exists.
    - If legacy `winai/DESIGN.md` or `winai/DesignSystem.md` exists at the root of `winai/` and `winai/design/DesignSystem.md` does **not** exist: move it into `winai/design/DesignSystem.md` (preserving all existing user content verbatim) and report the migration under `WinAI updates implemented`. Similarly, move any root-level `winai/StyleGuideWhiteTheme.md` or `winai/StyleGuideDarkTheme.md` into `winai/design/` if the target does not already exist.
    - If `winai/design/DesignSystem.md` is missing: create it with `> All design system rules and changes should be documented in this file.`. (If it exists, leave it untouched.)
    - If `winai/design/StyleGuideWhiteTheme.md` is missing: create it with `> White (light) theme style guide — document or paste light-theme colors, surfaces, borders, and styling tokens here (optional if the app is dark-only).`. (If it exists, leave it untouched.)
    - If `winai/design/StyleGuideDarkTheme.md` is missing: create it with `> Dark theme style guide — document or paste dark-theme colors, surfaces, borders, and styling tokens here (optional if the app is light-only).`. (If it exists, leave it untouched.)
+   - If `winai/design/pages/` is missing: create `winai/design/pages/.gitkeep` and record it under `WinAI updates implemented`. (Never touch, move, or delete any existing files or subfolders inside `winai/design/pages/`.)
    - If `winai/ref-image/` is missing: create `winai/ref-image/.gitkeep`. (Never touch existing images.)
 4. **`winai/context.md` (compare with [context-template.md](../winai-init/references/context-template.md)):**
    - If `winai/context.md` exists and lacks any canonical top-level section from `context-template.md` (e.g., `## Verification Commands`, `## Findings`, `## Notes & Decisions`), append the missing section header/placeholder cleanly at the end without altering existing content.
@@ -93,6 +94,7 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
    - Read `winai/memory.md` (if present) and report whether active project rules are configured (e.g., count of active rules, or template-only/empty).
    - **Token-Optimization Hint (Optional):** Note briefly if all models in `winai/settings.md` are still pinned to `xhigh` (suggesting `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` / `pro` defaults to cut token burn) or if `auto_run_review` is `[x]` (reminding that automatic post-execute review runs on every phase/bug).
    - Check whether `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, and `winai/design/StyleGuideDarkTheme.md` have documented rules or are still blank/template-only (noting which theme style guides are populated).
+   - Inspect `winai/design/pages/` recursively (ignoring `.gitkeep`): count page design assets (HTML/code, images, notes, etc.) and subfolders; list relative paths if 15 or fewer (or summarize counts per top-level subfolder if more than 15) without bulk-reading file contents.
    - Check whether `winai/suggestions.md` exists and count unchecked `- [ ]` findings.
    - If `winai/archives/INDEX.md` exists, read only `INDEX.md` (never bulk-read `winai/archives/version*/`) to report archived version count (`Latest Version`) and `Highest Bug ID` / `Highest Task ID` watermarks.
    - Count image files present in `winai/ref-image/` (ignoring `.gitkeep`) and list filenames if 10 or fewer.
@@ -110,7 +112,7 @@ Present a clear, scannable Markdown report with clickable file links (respecting
 2. **Whole Project Summary & Where We Are Right Now:**
    - Concise summary of what the project is, current milestone/phase status (`X / Y` phases done, active phase & subtask progress, open bugs, pending review suggestions), configured settings, and git working-tree status.
 3. **General Whole Project Structure (from `winai/`):**
-   - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `memory.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`], `roadmap.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
+   - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `memory.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`, `pages/`], `roadmap.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
 4. **Phases, Tasks & Bugs Breakdown:**
    - Compact status list of all phases (`[x]` / `[ ]`, active subtask counts, any un-specced phases).
    - Compact list/table of open light tasks from `winai/tasks.md` (if `tasks.md` exists).

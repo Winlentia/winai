@@ -59,7 +59,8 @@ winai/
 ├── design/
 │   ├── DesignSystem.md       # Project design system rules, tokens, and shared UI guidelines
 │   ├── StyleGuideWhiteTheme.md # White/light theme style guide (optional; read when white/both themes supported)
-│   └── StyleGuideDarkTheme.md  # Dark theme style guide (optional; read when dark/both themes supported)
+│   ├── StyleGuideDarkTheme.md  # Dark theme style guide (optional; read when dark/both themes supported)
+│   └── pages/                # Page-specific design assets (HTML/code mockups, images, notes; supports nested subfolders)
 ├── roadmap.md                # Concise phase list with [ ] / [x] status
 ├── tasks.md                  # Lightweight features & UI edits tracker (TASK-001, TASK-002...)
 ├── bugs.md                   # Bug tracker with monotonic IDs (BUG-001, BUG-002...)
@@ -86,7 +87,7 @@ winai/
 
 | Command | Mode | Description |
 | :--- | :--- | :--- |
-| `/winai-init` | Read-only outside `winai/` | Scans the codebase and creates or incrementally refreshes `winai/context.md` (preserving `Notes & Decisions`), plus initializes `winai/memory.md` (persistent project rules), `winai/design/` (`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`), and `winai/ref-image/`. |
+| `/winai-init` | Read-only outside `winai/` | Scans the codebase and creates or incrementally refreshes `winai/context.md` (preserving `Notes & Decisions`), plus initializes `winai/memory.md` (persistent project rules), `winai/design/` (`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`, `pages/`), and `winai/ref-image/`. |
 | `/winai-spec` | Read-only outside `winai/` | Reads requirements + `winai/context.md` + `winai/design/DesignSystem.md` (and applicable theme style guides `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), proactively asks clarifying questions on undetailed areas, presents a short summary of planned `winai/` changes and asks permission to proceed, then writes `winai/roadmap.md` and `winai/phases/phase-XX-<slug>.md`. |
 | `/winai-task` | Read-only outside `winai/` | Plans lightweight features, small UI edits, and quick enhancements into a single flat `winai/tasks.md` (`TASK-XXX`, with optional `winai/ref-image/` screenshots) without creating a full `/winai-spec` phase. |
 | `/winai-bug` | Read-only outside `winai/` | Investigates a bug in the codebase and logs a structured `BUG-XXX` entry in `winai/bugs.md` with fix tasks and `Resolution: Pending`. |

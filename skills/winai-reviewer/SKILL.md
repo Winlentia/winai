@@ -18,7 +18,7 @@ Can be invoked **directly by the user at any time** (with no arguments, with a s
 - **Zero Code Changes:** Neither the reviewer nor its subagents may ever create, edit, or delete application source code, project configurations, or tests. This skill writes only `winai/suggestions.md` (and appends to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` / `winai/logs/YYYY-MM-DD/images/` when `hold-log` is `[x]`).
 - **Mandatory Parallel Subagents:** Always run **`edgecasefinder`**, **`bughunter`**, and **`security-checker`** as **three separate read-only subagents launched in parallel in the same turn**. Never run them sequentially and never collapse them into a single inline review pass.
 - **Evidence-Based Findings Only:** Every suggestion recorded in `winai/suggestions.md` must cite exact file paths and line numbers verified from the actual codebase. Filter out speculative noise or style nitpicks.
-- **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present), and only the target phase/bug/task spec or changed files in scope.
+- **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present) and any matching `winai/design/pages/` assets for UI pages in scope, and only the target phase/bug/task spec or changed files in scope.
 
 ## Procedure
 
@@ -40,7 +40,7 @@ Route cleanly based on how `/winai-reviewer` was called:
 - **Post-`/winai-execute` handoff:**
   - Combine the completed phase/bug's target files with the changed files from `git status --short`.
 
-Also read `winai/context.md` (if present), `winai/memory.md` (if present), and, when UI files are in scope, `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or **both** if the app supports both themes) so all three subagents receive concise project conventions, mandatory project memory rules, and design/theme rules.
+Also read `winai/context.md` (if present), `winai/memory.md` (if present), and, when UI files are in scope, `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or **both** if the app supports both themes) and any matching page design assets in `winai/design/pages/` (including subfolders) so all three subagents receive concise project conventions, mandatory project memory rules, and design/theme/page rules.
 
 ### 2. Read Settings, Then Launch `edgecasefinder`, `bughunter`, and `security-checker` in Parallel
 

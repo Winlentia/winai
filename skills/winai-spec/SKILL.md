@@ -28,6 +28,7 @@ Turn user requirements into a structured, phased execution plan stored under `wi
 - Read `winai/context.md`. If it does not exist, inform the user that `winai/context.md` is missing—offer to run `/winai-init` first, or (if the user wants to proceed immediately) perform a targeted read-only inspection of the relevant codebase areas.
 - Read `winai/memory.md` (if present) and treat all non-comment rules in it as mandatory, persistent project-wide constraints across every planned phase, user flow, UX interaction, and verification check.
 - Read `winai/design/DesignSystem.md` (if present) and the applicable theme style guide(s)—`winai/design/StyleGuideWhiteTheme.md` (white/light theme), `winai/design/StyleGuideDarkTheme.md` (dark theme), or **both** if the app supports both themes—so UI architecture, styling, tokens, and component specifications stay aligned with the project's documented design system and theme guides.
+- Check `winai/design/pages/` (including any nested subfolders) for page-specific design assets (HTML/code mockups, images, screenshots, SVGs, notes, etc.) related to the requested pages or features, and inspect only the relevant page files/subfolders so page specs and UI architecture match them.
 - Read `winai/roadmap.md` if it already exists to preserve existing phases and determine the next phase number (if `winai/roadmap.md` has no active phases—such as right after `/winai-archive`—start fresh at **Phase `01`**).
 - Read `winai/archives/INDEX.md` if it exists (never bulk-read `winai/archives/version*/`) so newly planned phases account for previously shipped features and notable bug lessons across archived versions (without carrying over archived phase numbers into the active roadmap).
 - Check `winai/ref-image/` if the user mentions screenshots/mockups (or if relevant reference images already exist there) and inspect those images so architectural and UI specs match the visual intent.
@@ -37,7 +38,7 @@ Turn user requirements into a structured, phased execution plan stored under `wi
 
 Before drafting the roadmap and phase breakdown, actively audit the user's requirements for anything undetailed or ambiguous:
 - **Scope & Boundaries:** What is explicitly in scope vs. out of scope?
-- **User Flows & UX/Design:** Interaction details, states (loading/empty/error), responsive behavior, and alignment with `winai/design/DesignSystem.md`, applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), or any screenshots in `winai/ref-image/`.
+- **User Flows & UX/Design:** Interaction details, states (loading/empty/error), responsive behavior, and alignment with `winai/design/DesignSystem.md`, applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), any page-specific assets in `winai/design/pages/`, or any screenshots in `winai/ref-image/`.
 - **Architecture & Data:** Data models, storage/persistence, API contracts, third-party integrations, or state ownership.
 - **Edge Cases & Constraints:** Permissions/auth, backwards compatibility, migrations, performance targets, or failure handling.
 
@@ -74,7 +75,7 @@ Once the user gives permission (incorporating any adjustments they requested):
    - **Metadata:** Phase number, status (`Pending`), prerequisites/dependencies.
    - **Overview & Goals:** Clear scope and non-goals.
    - **Reference Images:** Relative links to any relevant screenshots/mockups inside `winai/ref-image/` (e.g., `../ref-image/<filename>.png`) with notes on what to match, or `None` if no reference images apply.
-   - **Technical Specification:** Concrete architecture, data models/interfaces, exact files to create or modify, alignment with applicable project rules from `winai/memory.md`, design system & theme alignment with `winai/design/DesignSystem.md` and applicable `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` (when applicable), and edge cases to handle.
+   - **Technical Specification:** Concrete architecture, data models/interfaces, exact files to create or modify, alignment with applicable project rules from `winai/memory.md`, design system & theme alignment with `winai/design/DesignSystem.md`, applicable `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`, and any matching page design assets in `winai/design/pages/` (linking relevant `../design/pages/...` files when applicable), and edge cases to handle.
    - **Tasks:** Ordered, atomic `- [ ]` subtasks concrete enough to execute sequentially without guesswork. If the phase introduces or changes design system tokens, styling rules, or theme palettes, include an explicit `- [ ]` task to document those changes in `winai/design/DesignSystem.md` and/or `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`.
    - **Verification Criteria:** Exact build/typecheck/lint/test commands (drawn from `winai/context.md`) plus functional acceptance checks required before marking the phase `[x]`.
 4. Verify all links in `winai/roadmap.md` match the generated `winai/phases/phase-XX-<slug>.md` filenames.
