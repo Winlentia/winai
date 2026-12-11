@@ -7,11 +7,12 @@
 - **Latest Version:** `version1`
 - **Highest Bug ID:** `BUG-000`
 - **Highest Task ID:** `TASK-000`
+- **Highest Backlog ID:** `backlog-000`
 - **Last Archived:** `YYYY-MM-DD`
 
 ## Version 1 (`YYYY-MM-DD`)
 
-- **Snapshot:** [roadmap.md](./version1/roadmap.md) · [tasks.md](./version1/tasks.md) · [bugs.md](./version1/bugs.md) · [suggestions.md](./version1/suggestions.md)
+- **Snapshot:** [roadmap.md](./version1/roadmap.md) · [backlog.md](./version1/backlog.md) · [tasks.md](./version1/tasks.md) · [bugs.md](./version1/bugs.md) · [suggestions.md](./version1/suggestions.md)
 - **Archived Phases:**
   - **Phase 01: `<Phase Title>`** — `<Concise 1-line summary of shipped feature & key modules>` ([spec](./version1/phases/phase-01-<slug>.md))
 - **Notable Bug Lessons:**

@@ -18,9 +18,9 @@ Sync any missing WinAI updates into the workspace's `winai/` folder (additive-on
 - **Strict Edit Boundary (`winai/` Template Sync Only):**
   - **Never** create, edit, or delete any file or folder outside `winai/`.
   - Inside `winai/`, you may **only** add missing WinAI files, sections, settings keys, or template fields so an existing `winai/` folder matches the latest WinAI templates/features.
-  - **Never** overwrite, delete, or alter existing user values, model choices, `[ ]`/`[x]` statuses, notes, findings, or authored content. Do **not** create `winai/` from scratch if the project has not been initialized yet, and do **not** create `bugs.md`, `tasks.md`, or `suggestions.md` unless they already exist.
+  - **Never** overwrite, delete, or alter existing user values, model choices, `[ ]`/`[x]` statuses, notes, findings, or authored content. Do **not** create `winai/` from scratch if the project has not been initialized yet, and do **not** create `backlog.md`, `bugs.md`, `tasks.md`, or `suggestions.md` unless they already exist.
 - **Master-Detail Split:** Never bulk-read every file in `winai/phases/`. Read `winai/roadmap.md` for overall phase status, check which phase files exist in `winai/phases/`, and read **only the first unchecked (active) phase file**.
-- **Lean Bug & Task Reading:** In `winai/bugs.md` and `winai/tasks.md`, scan headers (`## [ ] BUG-XXX:` / `## [x] BUG-XXX:` and `## [ ] TASK-XXX:` / `## [x] TASK-XXX:`) for counts and read only open `[ ]` entries—do not ingest or modify closed `[x]` bodies.
+- **Lean Bug, Task & Backlog Reading:** In `winai/bugs.md`, `winai/tasks.md`, and `winai/backlog.md`, scan headers (`## [ ] BUG-XXX:` / `## [x] BUG-XXX:`, `## [ ] TASK-XXX:` / `## [x] TASK-XXX:`, and `## [ ] backlog-XXX:` / `## [x] backlog-XXX:`) for counts and read only open `[ ]` entries—do not ingest or modify closed/promoted `[x]` bodies.
 
 ## Procedure
 
@@ -86,9 +86,10 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
    - Total phases, completed (`[x]`), remaining (`[ ]`), and completion progress.
    - Check whether each `[ ]` phase in `winai/roadmap.md` has a matching `winai/phases/phase-XX-<slug>.md` file (flag any phases awaiting spec generation).
    - For the **first unchecked phase** whose spec file exists, read that single file to report subtask progress (`completed / total` `- [x]` vs `- [ ]` tasks) and current focus.
-3. **Bug & Task Trackers (`winai/bugs.md` & `winai/tasks.md`):**
+3. **Bug, Task & Backlog Trackers (`winai/bugs.md`, `winai/tasks.md` & `winai/backlog.md`):**
    - In `winai/bugs.md` (if present): count open (`## [ ] BUG-`) vs. resolved (`## [x] BUG-`) bugs. For open bugs only, extract ID, title, severity, affected files (brief), and remaining `[ ]` fix tasks count.
    - In `winai/tasks.md` (if present): count open (`## [ ] TASK-`) vs. completed (`## [x] TASK-`) tasks. For open tasks only, extract ID, title, target files (brief), and remaining `[ ]` subtasks count.
+   - In `winai/backlog.md` (if present): count open (`## [ ] backlog-`) vs. promoted (`## [x] backlog-`) ideas. For open backlog items only, extract ID and title (keep it brief—these are non-operational ideas waiting for `/winai-spec backlog-<id>`).
 4. **Settings, Project Memory, Design System, Suggestions & Reference Images:**
    - Report `summarize_output`, `hold-log` (plus daily log file count in `winai/logs/` if present, without bulk-reading logs), `auto_run_tests`, `auto_run_review`, the 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md`.
    - Read `winai/memory.md` (if present) and report whether active project rules are configured (e.g., count of active rules, or template-only/empty).
@@ -96,7 +97,7 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
    - Check whether `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, and `winai/design/StyleGuideDarkTheme.md` have documented rules or are still blank/template-only (noting which theme style guides are populated).
    - Inspect `winai/design/pages/` recursively (ignoring `.gitkeep`): count page design assets (HTML/code, images, notes, etc.) and subfolders; list relative paths if 15 or fewer (or summarize counts per top-level subfolder if more than 15) without bulk-reading file contents.
    - Check whether `winai/suggestions.md` exists and count unchecked `- [ ]` findings.
-   - If `winai/archives/INDEX.md` exists, read only `INDEX.md` (never bulk-read `winai/archives/version*/`) to report archived version count (`Latest Version`) and `Highest Bug ID` / `Highest Task ID` watermarks.
+   - If `winai/archives/INDEX.md` exists, read only `INDEX.md` (never bulk-read `winai/archives/version*/`) to report archived version count (`Latest Version`) and `Highest Bug ID` / `Highest Task ID` / `Highest Backlog ID` watermarks.
    - Count image files present in `winai/ref-image/` (ignoring `.gitkeep`) and list filenames if 10 or fewer.
 5. **Project Gaps, Git Working Tree & Passive Sandbox Health Check:**
    - Check top-level test presence / `Verification Commands` (flag if tests are `Not configured` or key built phases appear untested).
@@ -112,18 +113,19 @@ Present a clear, scannable Markdown report with clickable file links (respecting
 2. **Whole Project Summary & Where We Are Right Now:**
    - Concise summary of what the project is, current milestone/phase status (`X / Y` phases done, active phase & subtask progress, open bugs, pending review suggestions), configured settings, and git working-tree status.
 3. **General Whole Project Structure (from `winai/`):**
-   - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `memory.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`, `pages/`], `roadmap.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
-4. **Phases, Tasks & Bugs Breakdown:**
+   - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `memory.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`, `pages/`], `roadmap.md`, `backlog.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
+4. **Phases, Tasks, Bugs & Backlog Breakdown:**
    - Compact status list of all phases (`[x]` / `[ ]`, active subtask counts, any un-specced phases).
    - Compact list/table of open light tasks from `winai/tasks.md` (if `tasks.md` exists).
    - Compact severity-sorted table of open bugs (or brief confirmation of `0` open bugs).
+   - Compact list of open non-operational ideas from `winai/backlog.md` (if `backlog.md` exists; promotable via `/winai-spec backlog-XXX`).
 5. **Findings, Gaps & Missing Project Pieces:**
    - Any sandbox configuration warning detected passively during Step 3.5 (explaining the broken rule and how to fix it in **Antigravity Settings → File reads / Permission Grants**) or optional `winai/settings.md` token-efficiency hints from Step 3.4.
    - Notable `## Findings` from `winai/context.md`, unchecked items in `winai/suggestions.md`, plus any missing pieces spotted (e.g., stale `context.md` vs. new project directories, missing test suite/config, empty `winai/design/` files on a UI project, or phases missing spec files).
 6. **What Should We Do Next:**
    - Give 1–3 prioritized, actionable next commands tailored to current state:
      - Missing `context.md` or stale structure → `/winai-init`
-     - Missing `roadmap.md` or phases without specs → `/winai-spec`
+     - Missing `roadmap.md` or phases without specs → `/winai-spec` (or promote an open backlog idea via `/winai-spec backlog-XXX`)
      - Open `Critical` / `High` bug → `/winai-execute bug BUG-XXX`
      - Open lightweight task in `winai/tasks.md` → `/winai-execute task TASK-XXX`
      - In-progress or next pending phase → `/winai-execute phase <N>`

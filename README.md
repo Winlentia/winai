@@ -22,10 +22,13 @@ winai/
     │       ├── memory-template.md
     │       └── settings-template.md
     ├── winai-spec/
-    │   ├── SKILL.md                         # /winai-spec
+    │   ├── SKILL.md                         # /winai-spec [backlog-<id>]
     │   └── references/
     │       ├── roadmap-template.md
     │       └── phase-template.md
+    ├── winai-backlog/
+    │   ├── SKILL.md                         # /winai-backlog
+    │   └── references/backlog-template.md
     ├── winai-task/
     │   ├── SKILL.md                         # /winai-task
     │   └── references/tasks-template.md
@@ -62,6 +65,7 @@ winai/
 │   ├── StyleGuideDarkTheme.md  # Dark theme style guide (optional; read when dark/both themes supported)
 │   └── pages/                # Page-specific design assets (HTML/code mockups, images, notes; supports nested subfolders)
 ├── roadmap.md                # Concise phase list with [ ] / [x] status
+├── backlog.md                # Non-operational future app ideas (backlog-001, backlog-002...) for later /winai-spec
 ├── tasks.md                  # Lightweight features & UI edits tracker (TASK-001, TASK-002...)
 ├── bugs.md                   # Bug tracker with monotonic IDs (BUG-001, BUG-002...)
 ├── settings.md               # Toggles (summarize_output, hold-log, post-execute & task-only), execution/token-efficiency & models
@@ -88,7 +92,8 @@ winai/
 | Command | Mode | Description |
 | :--- | :--- | :--- |
 | `/winai-init` | Read-only outside `winai/` | Scans the codebase and creates or incrementally refreshes `winai/context.md` (preserving `Notes & Decisions`), plus initializes `winai/memory.md` (persistent project rules), `winai/design/` (`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`, `pages/`), and `winai/ref-image/`. |
-| `/winai-spec` | Read-only outside `winai/` | Reads requirements + `winai/context.md` + `winai/design/DesignSystem.md` (and applicable theme style guides `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), proactively asks clarifying questions on undetailed areas, presents a short summary of planned `winai/` changes and asks permission to proceed, then writes `winai/roadmap.md` and `winai/phases/phase-XX-<slug>.md`. |
+| `/winai-spec [backlog-<id>]` | Read-only outside `winai/` | Reads requirements (or a `backlog-<id>` entry from `winai/backlog.md`) + `winai/context.md` + `winai/design/DesignSystem.md` (and applicable theme style guides `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), proactively asks clarifying questions on undetailed areas, presents a short summary of planned `winai/` changes and asks permission to proceed, then writes `winai/roadmap.md`, `winai/phases/phase-XX-<slug>.md`, and marks promoted backlog items `[x]` in `winai/backlog.md`. |
+| `/winai-backlog` | Read-only outside `winai/` | Captures non-operational future app ideas and needs in `winai/backlog.md` (`backlog-XXX`) with a concise short-to-medium description—asking brief clarifying questions when helpful without doing heavy codebase analysis or phase planning—ready to promote later via `/winai-spec backlog-XXX`. |
 | `/winai-task` | Read-only outside `winai/` | Plans lightweight features, small UI edits, and quick enhancements into a single flat `winai/tasks.md` (`TASK-XXX`, with optional `winai/ref-image/` screenshots) without creating a full `/winai-spec` phase. |
 | `/winai-bug` | Read-only outside `winai/` | Investigates a bug in the codebase and logs a structured `BUG-XXX` entry in `winai/bugs.md` with fix tasks and `Resolution: Pending`. |
 | `/winai-status` | Read-only outside `winai/` (+ additive `winai/` template sync) | Looks for and adds any missing WinAI template updates/settings inside `winai/` (`WinAI updates implemented`), then delivers a whole-project summary from `winai/` files: general project structure, where we are right now, phase/task/bug/suggestion status, project gaps, and what to do next. |
@@ -102,10 +107,10 @@ winai/
 
 1. **State Isolation** — All WinAI files live strictly under `<workspace>/winai/`.
 2. **Master-Detail Split** — `roadmap.md` stays concise; detailed specs and subtasks live in `winai/phases/`.
-3. **Strict Read-Only Planning** — `/winai-init`, `/winai-spec`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, and `/winai-reviewer` never modify application code (`/winai-architect` never writes anywhere; `/winai-status` may only apply additive template updates inside `winai/`).
+3. **Strict Read-Only Planning** — `/winai-init`, `/winai-spec`, `/winai-backlog`, `/winai-task`, `/winai-bug`, `/winai-status`, `/winai-architect`, `/winai-archive`, and `/winai-reviewer` never modify application code (`/winai-architect` never writes anywhere; `/winai-status` may only apply additive template updates inside `winai/`).
 4. **Idempotent Execution** — Completed `[x]` items are always skipped; execution resumes at the first `[ ]` task.
 5. **Verification Gate** — Relevant build, typecheck, lint, and test checks must pass before marking a phase, task, or bug `[x]`.
-6. **Lean Bug/Task Reading & Versioned Archive Discipline** — Closed/completed `[x]` entries in `bugs.md` and `tasks.md` are skipped unless explicitly requested; cold archive folders (`winai/archives/version*/`) are never bulk-read during routine workflows—only the compact `winai/archives/INDEX.md` is consulted when needed, and archiving resets the active `winai/roadmap.md` to start from Phase `01`.
+6. **Lean Bug/Task/Backlog Reading & Versioned Archive Discipline** — Closed/completed/promoted `[x]` entries in `bugs.md`, `tasks.md`, and `backlog.md` are skipped unless explicitly requested; cold archive folders (`winai/archives/version*/`) are never bulk-read during routine workflows—only the compact `winai/archives/INDEX.md` is consulted when needed, and archiving resets the active `winai/roadmap.md` to start from Phase `01`.
 
 ## Installation
 
