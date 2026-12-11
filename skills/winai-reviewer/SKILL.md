@@ -47,16 +47,25 @@ Also read `winai/context.md` (if present), `winai/memory.md` (if present), and, 
 **Step 2A — Resolve the reviewer model:**
 Read `winai/settings.md` (if present) and take `reviewer_model` (stripping any trailing `—` description). If the file or key is missing, use the default `pro`.
 
-**Step 2B — Launch all three in parallel in the same turn, choosing the route by `reviewer_model`:**
+**Step 2B — Build the Fine-Tuned, Self-Contained Reviewer Context Package (Required for BOTH Routes):**
+Subagents and swarm workers start with zero conversation history and may run on smaller/faster models (`flash`, `flash_lite`, etc.). Never pass vague pointers like `"check phase-02.md"` or `"follow DesignSystem.md"`—include all 6 sections concretely in every prompt/brief:
+1. **`## 1. Scope & Intent`** — What phase, bug, task, or git change is being audited and its intended behavior.
+2. **`## 2. Exact File List & Diff Summary`** — Exact workspace-relative paths to inspect plus `git diff --stat` and key behavioral changes so the reviewer knows exactly where to focus.
+3. **`## 3. Verbatim Spec & Acceptance Criteria`** — Paste relevant Technical Specification, invariants, and acceptance criteria from the target phase/bug/task (when applicable).
+4. **`## 4. Verbatim Project Memory Rules`** — Paste all active rules from `winai/memory.md` (if present) so the reviewer flags any violation.
+5. **`## 5. Conventions & Design/Theme Rules`** — Relevant stack/conventions from `winai/context.md`, plus exact applicable tokens/rules from `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`, and matching `winai/design/pages/` paths + visual notes when UI files are in scope.
+6. **`## 6. Hard Read-Only & Output Rules`** — Strictly read-only (never edit files or run write commands), inspect every listed file thoroughly, report only evidence-backed issues with `Severity`, exact `file:line`, details, and suggested fix (or `None found.`), and always return **full, uncondensed findings** to the parent/orchestrator regardless of `summarize_output`.
 
-- **Route 1 — Tier value (`pro` [default], `inherit`, `flash`, or `flash_lite`):** call `invoke_subagent` **three times in parallel in the same turn** using the predefined plugin agents (they ship read-only with a locked tool allowlist), passing `Model: <reviewer_model>`:
-  - `invoke_subagent(TypeName: "edgecasefinder", Role: "Edge Case Finder", Model: <reviewer_model>, Prompt: "<scope, file list, context summary, active winai/memory.md rules, relevant spec/DesignSystem/StyleGuide notes>")`
-  - `invoke_subagent(TypeName: "bughunter", Role: "Bug Hunter", Model: <reviewer_model>, Prompt: "...")`
-  - `invoke_subagent(TypeName: "security-checker", Role: "Security Checker", Model: <reviewer_model>, Prompt: "...")`
+**Step 2C — Launch all three in parallel in the same turn, choosing the route by `reviewer_model`:**
+
+- **Route 1 — Tier value (`pro` [default], `inherit`, `flash`, or `flash_lite`):** call `invoke_subagent` **three times in parallel in the same turn** using the predefined plugin agents (they ship read-only with a locked tool allowlist), passing `Model: <reviewer_model>` and the full 6-section context package from Step 2B in `Prompt`:
+  - `invoke_subagent(TypeName: "edgecasefinder", Role: "Edge Case Finder", Model: <reviewer_model>, Prompt: "<Full 6-section context package from Step 2B>")`
+  - `invoke_subagent(TypeName: "bughunter", Role: "Bug Hunter", Model: <reviewer_model>, Prompt: "<Full 6-section context package from Step 2B>")`
+  - `invoke_subagent(TypeName: "security-checker", Role: "Security Checker", Model: <reviewer_model>, Prompt: "<Full 6-section context package from Step 2B>")`
 - **Route 2 — Exact model ID (for example `gemini-4-hydrogen-high` or `claude-sonnet-5-5-high`):** `invoke_subagent` and agent files only accept tiers, so exact IDs run through Antigravity `swarm`. This is the only way to pin an exact model.
   1. `swarm(action: "title", title: "WinAI Review: <Scope>")`.
   2. In parallel in the same turn, call `swarm(action: "add", name: "edgecasefinder" | "bughunter" | "security-checker", model: <reviewer_model>, workspace: "inherit", brief: "...")`.
-  3. Each brief is exhaustive and self-contained (fresh workers see no conversation history): include the full role instructions from the matching file in the plugin's `agents/` folder (`agents/<name>.md` body), the exact file list to inspect, a summary of the phase/bug/task acceptance criteria or `git diff --stat` scope, key conventions from `winai/context.md`, all active rules from `winai/memory.md` (if present), `winai/design/DesignSystem.md`, and applicable theme style guides (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`), the exact required output format (`Severity`, `file:line`, details, recommendation), and these hard rules: **read-only, never edit any file, never run write commands, inspect every listed file thoroughly, and post the full uncondensed report to the board when done (always return complete findings to the parent/orchestrator regardless of `summarize_output`).**
+  3. Each `brief` MUST include the full role instructions from the matching file in the plugin's `agents/` folder (`agents/<name>.md` body) **plus** the complete 6-section context package from Step 2B.
   4. After all three have reported, `swarm(action: "kill", name: ...)` each worker (they own no changes, so nothing needs landing).
 - **Fallback:** if the configured model is not found, deprecated, unavailable, or out of quota in Antigravity (or if the predefined agents are not found), automatically fall back to `Model: "inherit"` (Route 1; if the agents are missing use `TypeName: "research"` with the role instructions in the prompt) and tell the user in one line.
 

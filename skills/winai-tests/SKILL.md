@@ -85,17 +85,21 @@ If the project lacks a test runner or shared test harness (e.g., `pytest`/`conft
 - **When 2+ Disjoint Test Streams Are Needed AND `swarm` Is Available (MUST Use Swarm):**
   1. Call `swarm(action: "title", title: "WinAI Tests: <Scope>")`.
   2. Resolve `tester_model` (default `gemini-4-hydrogen-high`; omit `model` if `inherit`), `swarm_workspace` (`share` | `inherit`, default `share`), and `max_workers` (default `3`) from `winai/settings.md`.
-  3. Group test files into **2 to `max_workers` cohesive, non-overlapping workers** (e.g., `api-tests`, `domain-tests`, `ui-tests`) and launch them **in parallel** via `swarm(action: "add", name: "<stream>", model: <tester_model>, workspace: <swarm_workspace>, brief: "...")` (if `swarm_workspace` is `share` and fails on a non-git folder, fall back to `workspace: "inherit"` with strict disjoint file ownership).
-  4. Make every worker's `brief` **exhaustive and self-contained** so it writes accurate tests on the first pass:
-     - Exact test file path(s) to create/update and explicit do-not-touch boundaries (strictly disjoint across workers; do **not** edit application source code, other workers' test files, or `winai/` files during the write wave).
-     - Exact source files under test, inspected function/endpoint signatures, schemas, status codes, and existing fixture/mock helpers.
-     - Exact list of test cases to implement (happy path, error/validation paths, key edge cases, and any applicable project rules from `winai/memory.md`).
-     - **Workspace & Token-Saving Rules:**
-       - If `workspace: "share"`: explicitly instruct the worker **never** to install packages, symlink or copy gitignored local dependency/cache directories (e.g., `node_modules/`, `.venv/`, `vendor/`, `target/`), or run test/build commands inside the isolated worktree—write complete, clean test files strictly matching the blueprint and report back immediately so the coordinator runs tests once after landing.
-       - If `workspace: "inherit"`: write only its assigned test file(s) directly in the main workspace without running the full project test suite while sibling workers are writing.
-       - Always return full details (files written, test cases covered, and any potential app bugs spotted) to the coordinator regardless of `summarize_output`.
-  5. Write `<appDataDir>/brain/<conversation-id>/.system_generated/swarm/plan.json`, stop calling tools, and wait reactively for all test workers to finish.
-  6. When workers finish:
+  3. **Mandatory Pre-Spawn Inspection (Strong-Model Discovery First):** Before calling `swarm(action: "add")`, inspect the target source files under test AND at least one existing test file / shared fixture helper (if present) so you can paste exact imports, function/endpoint signatures, status codes, schemas, and mock/fixture setup patterns directly into each worker's brief—never make lower-tier test workers guess how the test harness works.
+  4. Group test files into **2 to `max_workers` cohesive, non-overlapping workers** (e.g., `api-tests`, `domain-tests`, `ui-tests`) and launch them **in parallel** via `swarm(action: "add", name: "<stream>", model: <tester_model>, workspace: <swarm_workspace>, brief: "...")` (if `swarm_workspace` is `share` and fails on a non-git folder, fall back to `workspace: "inherit"` with strict disjoint file ownership).
+  5. **Mandatory Structured Tester `brief` Template (Inline, Never Just Point):**
+     Fresh test workers see zero conversation history and may run on smaller/faster models. Never write `"see phase-XX.md"` or `"match existing tests"`—populate every section concretely:
+     1. **`## 1. Goal & Test Scope`** — What feature/bug/phase is being tested and why.
+     2. **`## 2. Owned Test Files & Hard Boundaries`** — Exact test file path(s) to create/update and explicit do-not-touch boundaries (strictly disjoint across workers; do **not** edit application source code, other workers' test files, or `winai/` files during the write wave).
+     3. **`## 3. Source Under Test & Exact Signatures`** — Exact source file paths plus copy-pasted function/component/endpoint signatures, input/output schemas, error types, HTTP status codes, and import paths inspected by the coordinator.
+     4. **`## 4. Existing Test Harness & Fixture Snippet`** — Exact test framework imports, mock/fixture helpers, and a brief reference snippet from an existing test file (if any) so the worker matches project test conventions on the first pass.
+     5. **`## 5. Exact Test Cases & Verbatim Project Rules`** — Concrete list of test cases to implement per file (happy path, validation/error paths, boundary/edge cases, auth/tenant isolation where applicable) plus all applicable rules from `winai/memory.md` pasted verbatim.
+     6. **`## 6. Workspace & Reporting Rules`** —
+        - If `workspace: "share"`: explicitly instruct the worker **never** to install packages, symlink or copy gitignored local dependency/cache directories (e.g., `node_modules/`, `.venv/`, `vendor/`, `target/`), or run test/build commands inside the isolated worktree—write complete, clean test files strictly matching the blueprint and report back immediately so the coordinator runs tests once after landing.
+        - If `workspace: "inherit"`: write only its assigned test file(s) directly in the main workspace without running the full project test suite while sibling workers are writing.
+        - Always return full details (files written, test cases covered, and any potential app bugs spotted) to the coordinator regardless of `summarize_output`.
+  6. Write `<appDataDir>/brain/<conversation-id>/.system_generated/swarm/plan.json`, stop calling tools, and wait reactively for all test workers to finish.
+  7. When workers finish:
      - If `workspace: "share"` was used: land (merge/copy) every worker's test files into your main workspace **before** calling `swarm(action: "kill", name: "<worker>")`.
      - If `workspace: "inherit"` was used: files are already in your main workspace; call `swarm(action: "kill", name: "<worker>")` once verified via `git diff --stat` (avoid full-file re-reads unless diagnosing a failure).
 - **When Only 1 Test File Is Needed (Single-Stream):**
