@@ -23,6 +23,7 @@ Audit test coverage or write and verify automated tests using a token-efficient 
   - If a test uncovers a **larger or architectural application bug**, do **not** refactor major app code mid-test-run—log it to `winai/bugs.md` (next monotonic `BUG-NNN` ID, following Lean Bug Reading) and report it clearly.
 - **Project Runnability Gate (Mandatory):** Before finishing, verify the project still compiles/builds/typechecks/runs cleanly (using `Build` / `Typecheck` / `Lint` commands from `winai/context.md` or a quick smoke check) so test dependencies or configs never break the app.
 - **Git Discipline:** Never run `git commit` or `git push`; leave commits to the user.
+- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the coordinator nor in test swarm workers)—only append new entries when `hold-log` is `[x]` so historical logs never confuse test planning or execution.
 
 ## Step 1: Parse Arguments & Route Mode
 
@@ -90,7 +91,7 @@ If the project lacks a test runner or shared test harness (e.g., `pytest`/`conft
   5. **Mandatory Structured Tester `brief` Template (Inline, Never Just Point):**
      Fresh test workers see zero conversation history and may run on smaller/faster models. Never write `"see phase-XX.md"` or `"match existing tests"`—populate every section concretely:
      1. **`## 1. Goal & Test Scope`** — What feature/bug/phase is being tested and why.
-     2. **`## 2. Owned Test Files & Hard Boundaries`** — Exact test file path(s) to create/update and explicit do-not-touch boundaries (strictly disjoint across workers; do **not** edit application source code, other workers' test files, or `winai/` files during the write wave).
+     2. **`## 2. Owned Test Files & Hard Boundaries`** — Exact test file path(s) to create/update and explicit do-not-touch boundaries (strictly disjoint across workers; do **not** edit application source code, other workers' test files, or `winai/` files during the write wave, and never read or search `winai/logs/`).
      3. **`## 3. Source Under Test & Exact Signatures`** — Exact source file paths plus copy-pasted function/component/endpoint signatures, input/output schemas, error types, HTTP status codes, and import paths inspected by the coordinator.
      4. **`## 4. Existing Test Harness & Fixture Snippet`** — Exact test framework imports, mock/fixture helpers, and a brief reference snippet from an existing test file (if any) so the worker matches project test conventions on the first pass.
      5. **`## 5. Exact Test Cases & Verbatim Project Rules`** — Concrete list of test cases to implement per file (happy path, validation/error paths, boundary/edge cases, auth/tenant isolation where applicable) plus all applicable rules from `winai/memory.md` pasted verbatim.
@@ -123,4 +124,4 @@ If the project lacks a test runner or shared test harness (e.g., `pytest`/`conft
    - Exact test command run and pass/fail counts.
    - Any small app fixes applied or larger bugs logged to `winai/bugs.md`.
    - Confirmation that the project builds/runs cleanly.
-4. **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+4. **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

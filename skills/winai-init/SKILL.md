@@ -14,6 +14,7 @@ Analyze the current workspace codebase and generate (or incrementally refresh) `
 
 - **Read-Only Outside `winai/`:** Never modify application code, configs, or tests. Only create or update files inside `winai/` (`winai/context.md`, `winai/memory.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, `winai/design/pages/`, `winai/settings.md`, and the `winai/ref-image/` folder).
 - **Smart Incremental Update:** If `winai/context.md` already exists, refresh auto-discovered facts while preserving user-authored content under `## Notes & Decisions` and any explicit manual annotations. Never overwrite an existing `winai/memory.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, or `winai/design/StyleGuideDarkTheme.md`, and never delete or overwrite existing files or subfolders inside `winai/design/pages/` or `winai/ref-image/`.
+- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse current context.
 
 ## Procedure
 
@@ -25,7 +26,7 @@ Check whether `winai/context.md` already exists:
 ### 2. Inspect the Codebase
 
 Read key repository files in parallel to build a complete, accurate picture:
-- **Root & Layout:** Top-level directory tree (2-3 levels deep, excluding `.git/`, `node_modules/`, `dist/`, `build/`, `.venv/`, `target/`, and other generated artifacts).
+- **Root & Layout:** Top-level directory tree (2-3 levels deep, excluding `.git/`, `node_modules/`, `dist/`, `build/`, `.venv/`, `target/`, `winai/logs/`, and other generated artifacts).
 - **Manifests & Dependencies:** `package.json`, `pyproject.toml`, `requirements.txt`, `Cargo.toml`, `go.mod`, `Gemfile`, `pom.xml`, `build.gradle`, `Package.swift`, `composer.json`, etc.
 - **Tooling & Verification Commands:** Scripts in `package.json`, `Makefile`, `justfile`, CI workflows (`.github/workflows/*`), linter/formatter configs (`.eslintrc*`, `biome.json`, `ruff.toml`, `tsconfig.json`, etc.), and test configs.
 - **Architecture & Conventions:** Sample 2-4 representative source files and entry points to observe naming conventions, module organization, error-handling patterns, state management, and coding style.
@@ -73,4 +74,4 @@ Respond concisely to the user with:
 - Confirmation that `winai/design/` (`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md` — populate either theme file or both depending on which themes the app supports — plus `pages/` for page-specific HTML/code/image design assets and subfolders) and `winai/ref-image/` (for screenshots or design references) are ready.
 - Key highlights: detected stack, discovered verification commands, and the top findings.
 - Suggested next step: run `/winai-spec` to create a roadmap and phase specs, or `/winai-bug` to log an issue.
-- **Daily Log (`hold-log`):** If `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+- **Daily Log (`hold-log` — Write-Only):** If `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

@@ -19,6 +19,7 @@ Can be invoked **directly by the user at any time** (with no arguments, with a s
 - **Mandatory Parallel Subagents:** Always run **`edgecasefinder`**, **`bughunter`**, and **`security-checker`** as **three separate read-only subagents launched in parallel in the same turn**. Never run them sequentially and never collapse them into a single inline review pass.
 - **Evidence-Based Findings Only:** Every suggestion recorded in `winai/suggestions.md` must cite exact file paths and line numbers verified from the actual codebase. Filter out speculative noise or style nitpicks.
 - **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present) and any matching `winai/design/pages/` assets for UI pages in scope, and only the target phase/bug/task spec or changed files in scope.
+- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the orchestrator nor in the three reviewer subagents)—only append new entries when `hold-log` is `[x]` so historical logs never confuse code review.
 
 ## Procedure
 
@@ -54,7 +55,7 @@ Subagents and swarm workers start with zero conversation history and may run on 
 3. **`## 3. Verbatim Spec & Acceptance Criteria`** — Paste relevant Technical Specification, invariants, and acceptance criteria from the target phase/bug/task (when applicable).
 4. **`## 4. Verbatim Project Memory Rules`** — Paste all active rules from `winai/memory.md` (if present) so the reviewer flags any violation.
 5. **`## 5. Conventions & Design/Theme Rules`** — Relevant stack/conventions from `winai/context.md`, plus exact applicable tokens/rules from `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`, and matching `winai/design/pages/` paths + visual notes when UI files are in scope.
-6. **`## 6. Hard Read-Only & Output Rules`** — Strictly read-only (never edit files or run write commands), inspect every listed file thoroughly, report only evidence-backed issues with `Severity`, exact `file:line`, details, and suggested fix (or `None found.`), and always return **full, uncondensed findings** to the parent/orchestrator regardless of `summarize_output`.
+6. **`## 6. Hard Read-Only & Output Rules`** — Strictly read-only (never edit files or run write commands), never read or search `winai/logs/`, inspect every listed file thoroughly, report only evidence-backed issues with `Severity`, exact `file:line`, details, and suggested fix (or `None found.`), and always return **full, uncondensed findings** to the parent/orchestrator regardless of `summarize_output`.
 
 **Step 2C — Launch all three in parallel in the same turn, choosing the route by `reviewer_model`:**
 
@@ -88,4 +89,4 @@ Present a concise summary to the user with:
 - A clickable link to `winai/suggestions.md`.
 - Finding counts for **Security Checker**, **Bug Hunter**, and **Edge Case Finder** broken down by severity (`Critical / High / Medium / Low`), plus the top 1–3 highest-priority items if any exist.
 - Clear next steps: remind the user that no application code was changed, and they can promote confirmed issues into `winai/bugs.md` with `/winai-bug` or ask to fix selected suggestions.
-- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+- **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

@@ -16,6 +16,7 @@ Inspect the codebase to diagnose a bug and record a structured, actionable entry
 - **Strict Read-Only Planning:** Never edit application source code, configs, or tests. Only create or update `winai/bugs.md`.
 - **Lean Bug Reading:** When `winai/bugs.md` already exists, do **not** read the full bodies of closed `[x]` entries unless the user explicitly references a closed bug ID. Scan headers only to find the next ID and check open `[ ]` entries for duplicates.
 - **Monotonic IDs:** Always assign `BUG-NNN` as `highest_existing_id + 1` (zero-padded to 3 digits, e.g., `BUG-001`, `BUG-002`). Never reuse IDs from closed or removed entries.
+- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse bug investigation.
 
 ## Procedure
 
@@ -56,4 +57,4 @@ Present a concise summary to the user with:
   ```text
   /winai-execute bug BUG-XXX
   ```
-- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+- **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

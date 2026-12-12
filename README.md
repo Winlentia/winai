@@ -72,7 +72,7 @@ winai/
 ├── suggestions.md            # Read-only security, bug hunter & edge case findings from /winai-reviewer
 ├── logs/
 │   └── YYYY-MM-DD/
-│       ├── YYYY-MM-DD.md     # Daily append-only request, commands & short response summary log (when hold-log is [x])
+│       ├── YYYY-MM-DD.md     # Write-only daily append-only request, commands & response summary log (when hold-log is [x]; never read into context)
 │       └── images/           # Attached turn images saved as {HH.MM.SS}.jpg and embedded in the daily log
 ├── ref-image/                # Screenshots, UI mockups, and visual bug evidence
 ├── phases/

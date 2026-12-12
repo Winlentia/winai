@@ -9,7 +9,7 @@
 
 ## Logging
 
-- [x] **hold-log** — Check (`[x]`, default) to automatically log every WinAI turn (timestamp, full verbatim request, attached images saved as JPEGs in `images/`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (e.g., `winai/logs/2026-12-06/2026-12-06.md`). Uncheck (`[ ]`) to disable daily logging.
+- [x] **hold-log** — Check (`[x]`, default) to automatically log every WinAI turn (timestamp, full verbatim request, attached images saved as JPEGs in `images/`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (e.g., `winai/logs/2026-12-06/2026-12-06.md`). Logs are **write-only**—WinAI skills only append to them and never read them back into context. Uncheck (`[ ]`) to disable daily logging.
 
 ## Post-Execute Automation
 

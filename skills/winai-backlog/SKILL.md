@@ -19,6 +19,7 @@ Capture future app ideas, feature thoughts, and user needs in `winai/backlog.md`
 - **Non-Operational Storage:** Do **not** create `winai/phases/` files, modify `winai/roadmap.md`, or suggest `/winai-execute` directly on a backlog item. Backlog items are promoted via `/winai-spec backlog-<id>`.
 - **Lean Backlog Reading:** When `winai/backlog.md` already exists, do **not** read the full bodies of promoted `[x]` entries unless the user explicitly references one. Scan headers only to find the next ID and check open `[ ]` entries for duplicates.
 - **Monotonic IDs:** Always assign `backlog-NNN` as `highest_existing_id + 1` (zero-padded to 3 digits, e.g., `backlog-001`, `backlog-002`). Never reuse IDs from promoted, archived, or removed entries.
+- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse current backlog items.
 
 ## Procedure
 
@@ -66,4 +67,4 @@ Respect `summarize_output` in `winai/settings.md`, and present a concise summary
   ```text
   /winai-spec backlog-XXX
   ```
-- **Daily Log (`hold-log`):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+- **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
