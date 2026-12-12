@@ -20,6 +20,7 @@ Capture future app ideas, feature thoughts, and user needs in `winai/backlog.md`
 - **Lean Backlog Reading:** When `winai/backlog.md` already exists, do **not** read the full bodies of promoted `[x]` entries unless the user explicitly references one. Scan headers only to find the next ID and check open `[ ]` entries for duplicates.
 - **Monotonic IDs:** Always assign `backlog-NNN` as `highest_existing_id + 1` (zero-padded to 3 digits, e.g., `backlog-001`, `backlog-002`). Never reuse IDs from promoted, archived, or removed entries.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse current backlog items.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

@@ -17,6 +17,7 @@ Inspect the codebase to diagnose a bug and record a structured, actionable entry
 - **Lean Bug Reading:** When `winai/bugs.md` already exists, do **not** read the full bodies of closed `[x]` entries unless the user explicitly references a closed bug ID. Scan headers only to find the next ID and check open `[ ]` entries for duplicates.
 - **Monotonic IDs:** Always assign `BUG-NNN` as `highest_existing_id + 1` (zero-padded to 3 digits, e.g., `BUG-001`, `BUG-002`). Never reuse IDs from closed or removed entries.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse bug investigation.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

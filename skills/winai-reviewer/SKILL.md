@@ -20,6 +20,7 @@ Can be invoked **directly by the user at any time** (with no arguments, with a s
 - **Evidence-Based Findings Only:** Every suggestion recorded in `winai/suggestions.md` must cite exact file paths and line numbers verified from the actual codebase. Filter out speculative noise or style nitpicks.
 - **Lean Context Reading:** Respect Master-Detail Split and Lean Bug/Task Reading—load `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present) and any matching `winai/design/pages/` assets for UI pages in scope, and only the target phase/bug/task spec or changed files in scope.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the orchestrator nor in the three reviewer subagents)—only append new entries when `hold-log` is `[x]` so historical logs never confuse code review.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

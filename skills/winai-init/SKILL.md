@@ -15,6 +15,7 @@ Analyze the current workspace codebase and generate (or incrementally refresh) `
 - **Read-Only Outside `winai/`:** Never modify application code, configs, or tests. Only create or update files inside `winai/` (`winai/context.md`, `winai/memory.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, `winai/design/pages/`, `winai/settings.md`, and the `winai/ref-image/` folder).
 - **Smart Incremental Update:** If `winai/context.md` already exists, refresh auto-discovered facts while preserving user-authored content under `## Notes & Decisions` and any explicit manual annotations. Never overwrite an existing `winai/memory.md`, `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, or `winai/design/StyleGuideDarkTheme.md`, and never delete or overwrite existing files or subfolders inside `winai/design/pages/` or `winai/ref-image/`.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse current context.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

@@ -31,6 +31,7 @@ Keep active `winai/` files lean as a project grows by archiving completed work i
 - **Safety Verification on Completed Phases:** Only treat a phase as eligible to archive if it is marked `[x]` in `winai/roadmap.md` **and** its `winai/phases/phase-XX-*.md` file has zero remaining unchecked `- [ ]` subtasks. If a phase is `[x]` in `roadmap.md` but still has unchecked `- [ ]` subtasks, flag it and do **not** archive it.
 - **Keep `winai/archives/INDEX.md` Compact:** Under each `## Version <N> (YYYY-MM-DD)` section, limit each archived phase to **1 concise line** (phase number, title, brief shipped outcome / key modules, and link to `./version<N>/phases/phase-XX-<slug>.md`). Under `Notable Bug Lessons`, record 1-liners **only** for bugs that revealed a durable architectural invariant or recurring trap (skip trivial fixes).
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, move, or archive files under `winai/logs/`—only append new log entries when `hold-log` is `[x]` so historical logs never enter or confuse context.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

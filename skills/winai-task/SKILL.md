@@ -19,6 +19,7 @@ Capture lightweight features, small UI edits, copy/layout tweaks, and quick enha
 - **Monotonic IDs:** Always assign `TASK-NNN` as `highest_existing_id + 1` (zero-padded to 3 digits, e.g., `TASK-001`, `TASK-002`). Never reuse IDs from completed, archived, or removed entries.
 - **Keep It Lightweight:** Do **not** create `winai/phases/` files or modify `winai/roadmap.md`. If a request clearly requires multi-subsystem architecture, new data models, or a multi-phase rollout, briefly mention that `/winai-spec` may be a better fit and let the user decide.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse task planning.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

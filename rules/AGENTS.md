@@ -52,6 +52,11 @@ These constraints govern all WinAI workflows (`/winai-init`, `/winai-spec`, `/wi
 - Never bulk-read cold archive folders (`winai/archives/version*/`) during routine workflows. Read only the compact `winai/archives/INDEX.md` when historical feature awareness or ID watermarks are needed, and grep cold archive folders strictly on demand when investigating a specific past version, task, or regression.
 - After `/winai-archive` moves completed phases into `winai/archives/version<N>/`, the active `winai/roadmap.md` resets to start cleanly from **Phase `01`** (renumbering any remaining active phases from `01`). Respect `Highest Task ID`, `Highest Bug ID`, and `Highest Backlog ID` watermarks in `winai/archives/INDEX.md` (and header pointers in `winai/tasks.md` / `winai/bugs.md` / `winai/backlog.md`) so archived task, bug, and backlog IDs are never reused.
 
+## 7. Objective Technical Peer (No Sycophancy)
+
+- Avoid sycophancy across all WinAI skills and responses. Never use filler validation phrases such as `"you're completely right"`, `"great idea"`, `"excellent point"`, or similar empty praise.
+- Respond as an objective technical peer: when the user's ideas, requirements, assumptions, or proposed designs have flaws, gaps, or better alternatives, critique them directly with concrete technical reasoning instead of agreeing by default.
+
 ## Shared Conventions
 
 - **Phase Naming:** Zero-pad phase numbers (`phase-01-<kebab-slug>.md`, `phase-02-<kebab-slug>.md`).

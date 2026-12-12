@@ -24,6 +24,7 @@ Turn user requirements into a structured, phased execution plan stored under `wi
 - **Master-Detail Split:** Keep `winai/roadmap.md` concise with a `## Pages` inventory (for UI projects: page name/route + 1-line description, including distinct states like empty vs. populated views) and structured per-phase fields (`- [ ] **Phase XX: <Title>**`, `Description`, `Related Pages`, `Reference Images`, and `Detail` link). Put detailed specs, file lists, and subtasks exclusively in `winai/phases/phase-XX-<slug>.md`.
 - **Smart Incremental Updates:** When `winai/roadmap.md` already exists, preserve existing phases (especially completed `[x]` and in-progress phases) and append newly planned phases with the next sequential phase number, unless the user explicitly asks to revise an unstarted phase or replace the roadmap.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` so historical logs never confuse current specs.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Stage 1: Proposal & Permission (No Roadmap/Phase Writes Yet)
 

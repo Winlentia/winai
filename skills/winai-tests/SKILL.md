@@ -24,6 +24,7 @@ Audit test coverage or write and verify automated tests using a token-efficient 
 - **Project Runnability Gate (Mandatory):** Before finishing, verify the project still compiles/builds/typechecks/runs cleanly (using `Build` / `Typecheck` / `Lint` commands from `winai/context.md` or a quick smoke check) so test dependencies or configs never break the app.
 - **Git Discipline:** Never run `git commit` or `git push`; leave commits to the user.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the coordinator nor in test swarm workers)—only append new entries when `hold-log` is `[x]` so historical logs never confuse test planning or execution.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Step 1: Parse Arguments & Route Mode
 

@@ -22,6 +22,7 @@ Sync any missing WinAI updates into the workspace's `winai/` folder (additive-on
 - **Master-Detail Split:** Never bulk-read every file in `winai/phases/`. Read `winai/roadmap.md` for overall phase status, check which phase files exist in `winai/phases/`, and read **only the first unchecked (active) phase file**.
 - **Lean Bug, Task & Backlog Reading:** In `winai/bugs.md`, `winai/tasks.md`, and `winai/backlog.md`, scan headers (`## [ ] BUG-XXX:` / `## [x] BUG-XXX:`, `## [ ] TASK-XXX:` / `## [x] TASK-XXX:`, and `## [ ] backlog-XXX:` / `## [x] backlog-XXX:`) for counts and read only open `[ ]` entries—do not ingest or modify closed/promoted `[x]` bodies.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load the contents of any file under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` (at most count filenames in `winai/logs/` without opening them) so historical logs never confuse current project context.
+- **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
 

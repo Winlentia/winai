@@ -111,6 +111,7 @@ winai/
 4. **Idempotent Execution** — Completed `[x]` items are always skipped; execution resumes at the first `[ ]` task.
 5. **Verification Gate** — Relevant build, typecheck, lint, and test checks must pass before marking a phase, task, or bug `[x]`.
 6. **Lean Bug/Task/Backlog Reading & Versioned Archive Discipline** — Closed/completed/promoted `[x]` entries in `bugs.md`, `tasks.md`, and `backlog.md` are skipped unless explicitly requested; cold archive folders (`winai/archives/version*/`) are never bulk-read during routine workflows—only the compact `winai/archives/INDEX.md` is consulted when needed, and archiving resets the active `winai/roadmap.md` to start from Phase `01`.
+7. **Objective Technical Peer (No Sycophancy)** — All WinAI skills avoid filler validation phrases (`"you're completely right"`, `"great idea"`) and critique flaws, gaps, or weaker design choices directly like an objective technical peer.
 
 ## Installation
 
