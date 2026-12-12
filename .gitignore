@@ -11,3 +11,4 @@ Thumbs.db
 personalnotes.md
 *.local.md
 winai/
+scripts/self-deploy.sh
