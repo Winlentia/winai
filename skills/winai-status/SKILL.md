@@ -112,9 +112,9 @@ Present a clear, scannable Markdown report with clickable file links (respecting
 3. **General Whole Project Structure (from `winai/`):**
    - The project's general folder/module structure from `winai/context.md`, `winai/` state inventory (`context.md`, `memory.md`, `design/` [`DesignSystem.md`, `StyleGuideWhiteTheme.md`, `StyleGuideDarkTheme.md`, `pages/`], `roadmap.md`, `backlog.md`, `tasks.md`, `bugs.md`, `settings.md`, `suggestions.md`, `ref-image/`, `phases/`), and key pages/routes from `winai/roadmap.md` `## Pages`.
 4. **Phases, Tasks, Bugs & Backlog Breakdown:**
-   - Compact status list of all phases (`[x]` / `[ ]`, active subtask counts, any un-specced phases).
-   - Compact list/table of open light tasks from `winai/tasks.md` (if `tasks.md` exists).
-   - Compact severity-sorted table of open bugs (or brief confirmation of `0` open bugs).
+   - Compact status list of all phases (`[x]` / `[ ]`, active subtask counts, any un-specced phases, and any pending `Tests [ ]` / `Review [ ]` checks on completed `[x]` phases).
+   - Compact list/table of open light tasks from `winai/tasks.md` (if `tasks.md` exists), plus note any completed `[x]` tasks with pending `Tests [ ]` / `Review [ ]` checks.
+   - Compact severity-sorted table of open bugs (or brief confirmation of `0` open bugs), plus note any closed `[x]` bugs with pending `Tests [ ]` / `Review [ ]` checks.
    - Compact list of open non-operational ideas from `winai/backlog.md` (if `backlog.md` exists; promotable via `/winai-spec backlog-XXX`).
 5. **Findings, Gaps & Missing Project Pieces:**
    - Any sandbox configuration warning detected passively during Step 3.5 (explaining the broken rule and how to fix it in **Antigravity Settings → File reads / Permission Grants**) or optional `winai/settings.md` token-efficiency hints from Step 3.4.

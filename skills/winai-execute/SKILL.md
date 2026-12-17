@@ -35,14 +35,13 @@ Route execution to a planned phase, tracked bug, or lightweight task, divide ind
   - Context and token savings are top priority: **never** chain `/winai-tests` or `/winai-reviewer` inside the same `/winai-execute` conversation, and **never** prompt via `ask_question` to run them in-session.
   - Keep `winai/settings.md` parsing resilient: if an older project's `winai/settings.md` still contains legacy post-execute checkboxes (`auto_run_tests`, `auto_run_review`, `task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), ignore them silently without error.
   - **Capture `Base Ref` Before Editing Code:** At the start of `/winai-execute`, run `git rev-parse --short HEAD` (or record `None` if not a git repo) so the Execution Manifest captures an exact commit baseline even if the user commits before running `/winai-tests` or `/winai-reviewer`.
-- **Git Discipline, Fresh-Chat Checks, Commit Reminder & Copyable Commands:** Do not run `git commit` or `git push`; leave commits to the user. At the very end of every completed `/winai-execute` run (phase, bug, or task), always end your final reply with:
-  1. A brief **Recommended Fresh-Chat Checks** line giving an objective 1-line `Recommended` / `Optional` note for Tests (including coverage ratio on changed files—noting `Optional` when the executed phase already included a passing test subtask covering all changed files or high `>= 85–90%` passing coverage) and Review (`Recommended` for logic, APIs, auth/security, state, bug fixes, or non-trivial UI behavior; `Optional` for purely cosmetic/copy/CSS/doc tweaks).
+- **Git Discipline, Uniform Fresh-Chat Checks, Commit Reminder & Copyable Commands:** Do not run `git commit` or `git push`; leave commits to the user. At the very end of every completed `/winai-execute` run (Phase, Bug, or Task — identically across Routes A, B, and C), stop cleanly and end your final reply with:
+  1. **Recommended Fresh-Chat Checks** (exact uniform block for Phases, Bugs, and Tasks):
+     - **`Tests:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` + current coverage ratio on changed files (e.g., `0/2 changed files tested`, `2/2 changed files tested`, or `90% covered`; mark `Optional` when the executed phase/bug/task already included passing tests covering all changed files), followed by its copyable fenced command (`/winai-tests phase <NN>`, `/winai-tests bug BUG-<NNN>`, or `/winai-tests task TASK-<NNN>`).
+     - **`Review:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`Recommended` for logic, state, APIs, auth/security, bug fixes, or non-trivial UI behavior; `Optional` for purely cosmetic/copy/CSS/doc tweaks), followed by its copyable fenced command (`/winai-reviewer phase <NN>`, `/winai-reviewer bug BUG-<NNN>`, or `/winai-reviewer task TASK-<NNN>`).
   2. A brief commit reminder:
      > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-  3. Separate copyable fenced code blocks for the next fresh-chat commands:
-     - `/winai-tests phase <NN>` (or `/winai-tests bug BUG-<NNN>` / `/winai-tests task TASK-<NNN>`)
-     - `/winai-reviewer phase <NN>` (or `/winai-reviewer bug BUG-<NNN>` / `/winai-reviewer task TASK-<NNN>`)
-     - Next open `/winai-execute ...` (or `/winai-status` if all items are complete)
+  3. Copyable next-step fenced command for the next open `/winai-execute ...` (or `/winai-status` if all items are complete).
 - **Daily Log (`hold-log` — Write-Only):** Before ending every `/winai-execute` turn (Phase, Bug, or Task), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
 
 ## Step 1: Parse Target & Capture Base Ref
@@ -181,17 +180,19 @@ Only after all subtasks are `- [x]` and the Verification Gate passes:
 3. If the phase introduced or updated design system tokens, styling rules, or theme palettes, update `winai/design/DesignSystem.md` and/or the relevant theme style guide (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`) so all design system changes stay documented there.
 4. If the phase changed core dependencies, folder structure, or verification commands, either update those lines in `winai/context.md` or recommend running `/winai-init`.
 5. Summarize completion to the user (with links to the updated phase file, `winai/roadmap.md`, modified application files, execution mode used, and verification output).
-6. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Check `winai/roadmap.md` for the next unchecked `[ ]` phase (or `/winai-status` if all items are complete) and end your final response cleanly with:
-   1. **Recommended Fresh-Chat Checks:** A concise 1-line objective note for **Tests** (`Recommended` / `Optional`, including coverage ratio on changed files—explicitly noting `Optional` if Phase `<NN>` already included a passing test subtask covering all changed files) and **Review** (`Recommended` / `Optional` with brief reason).
+6. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Check `winai/roadmap.md` for the next unchecked `[ ]` phase (or `/winai-status` if all items are complete) and end your final response cleanly with the uniform handoff block:
+   1. **Recommended Fresh-Chat Checks:**
+      - **`Tests:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`<coverage ratio on changed files, e.g., 0/4 changed files tested or 4/4 changed files tested>`; mark `Optional` if Phase `<NN>` already included a passing test subtask covering all changed files):
+        ```text
+        /winai-tests phase <NN>
+        ```
+      - **`Review:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`Recommended` for logic, state, APIs, auth/security, or non-trivial UI behavior; `Optional` for purely cosmetic/copy/CSS/doc tweaks):
+        ```text
+        /winai-reviewer phase <NN>
+        ```
    2. Commit reminder:
       > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-   3. Copyable fenced code blocks for the next fresh-chat commands:
-      ```text
-      /winai-tests phase <NN>
-      ```
-      ```text
-      /winai-reviewer phase <NN>
-      ```
+   3. Next-step copyable command:
       ```text
       /winai-execute phase <next>
       ```
@@ -235,17 +236,19 @@ Only after all Fix Tasks are `- [x]` and the Verification Gate passes:
    - **Verification:** Commands/checks run and results.
    - **Checks:** Tests [ ] · Review [ ]
 3. Summarize completion to the user (with a link to `winai/bugs.md`, modified files, and verification summary).
-4. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Scan open `## [ ] BUG-` headers in `winai/bugs.md` (falling back to the next `[ ]` phase in `winai/roadmap.md` or `/winai-status` if no open bugs remain) and end your final response cleanly with:
-   1. **Recommended Fresh-Chat Checks:** A concise 1-line objective note for **Tests** (`Recommended` / `Optional`, including coverage ratio on changed files) and **Review** (`Recommended` / `Optional` with brief reason).
+4. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Scan open `## [ ] BUG-` headers in `winai/bugs.md` (falling back to the next `[ ]` phase in `winai/roadmap.md` or `/winai-status` if no open bugs remain) and end your final response cleanly with the exact same uniform handoff block:
+   1. **Recommended Fresh-Chat Checks:**
+      - **`Tests:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`<coverage ratio on changed files, e.g., 0/2 changed files tested or 2/2 changed files tested>`):
+        ```text
+        /winai-tests bug BUG-<NNN>
+        ```
+      - **`Review:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`Recommended` for logic, state, APIs, auth/security, bug fixes, or non-trivial UI behavior; `Optional` for purely cosmetic/copy/CSS/doc tweaks):
+        ```text
+        /winai-reviewer bug BUG-<NNN>
+        ```
    2. Commit reminder:
       > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-   3. Copyable fenced code blocks for the next fresh-chat commands:
-      ```text
-      /winai-tests bug BUG-<NNN>
-      ```
-      ```text
-      /winai-reviewer bug BUG-<NNN>
-      ```
+   3. Next-step copyable command:
       ```text
       /winai-execute bug BUG-<next>
       ```
@@ -287,17 +290,19 @@ Only after all subtasks are `- [x]` and the Verification Gate passes:
    - **Checks:** Tests [ ] · Review [ ]
 3. If the task intentionally updated design system tokens, styling rules, or theme palettes, update `winai/design/DesignSystem.md` and/or `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`.
 4. Summarize completion to the user (with a link to `winai/tasks.md`, modified files, and verification summary).
-5. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Scan open `## [ ] TASK-` headers in `winai/tasks.md` (falling back to the next `[ ]` phase in `winai/roadmap.md` or `/winai-status` if no open tasks remain) and end your final response cleanly with:
-   1. **Recommended Fresh-Chat Checks:** A concise 1-line objective note for **Tests** (`Recommended` / `Optional`, including coverage ratio on changed files) and **Review** (`Recommended` / `Optional` with brief reason).
+5. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here — identical to Routes A & B):** Scan open `## [ ] TASK-` headers in `winai/tasks.md` (falling back to the next `[ ]` phase in `winai/roadmap.md` or `/winai-status` if no open tasks remain) and end your final response cleanly with the exact same uniform handoff block:
+   1. **Recommended Fresh-Chat Checks:**
+      - **`Tests:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`<coverage ratio on changed files, e.g., 0/2 changed files tested or 2/2 changed files tested>`):
+        ```text
+        /winai-tests task TASK-<NNN>
+        ```
+      - **`Review:`** `Recommended` or `Optional` — `<brief 2–6 word reason>` (`Recommended` for logic, state, APIs, auth/security, or non-trivial UI behavior; `Optional` for purely cosmetic/copy/CSS/doc tweaks):
+        ```text
+        /winai-reviewer task TASK-<NNN>
+        ```
    2. Commit reminder:
       > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-   3. Copyable fenced code blocks for the next fresh-chat commands:
-      ```text
-      /winai-tests task TASK-<NNN>
-      ```
-      ```text
-      /winai-reviewer task TASK-<NNN>
-      ```
+   3. Next-step copyable command:
       ```text
       /winai-execute task TASK-<next>
       ```

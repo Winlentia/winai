@@ -58,19 +58,20 @@ Inspect the user's invocation and load `winai/context.md`, `winai/memory.md`, an
 
 ---
 
-### Mode 2: Manifest-Scoped Tests (`/winai-tests phase <X>`, `/winai-tests bug <ID>`, or `/winai-tests task <ID>`)
+### Mode 2: Manifest-Scoped Tests (`/winai-tests phase <X>`, `/winai-tests bug BUG-<NNN>`, or `/winai-tests task TASK-<NNN>`)
 
 1. Load **only** the single target item's record (respecting Master-Detail Split & Lean State Reading):
    - **`phase <X>`:** Normalize `<X>` to two digits (`01`, `02`, ...) and read **only** `winai/phases/phase-<XX>-*.md`.
-   - **`bug <ID>`:** Normalize `<ID>` to `BUG-NNN` and read **only** the target `BUG-NNN` section in `winai/bugs.md`.
-   - **`task <ID>`:** Normalize `<ID>` to `TASK-NNN` and read **only** the target `TASK-NNN` section in `winai/tasks.md`.
-2. **Read Execution Manifest (Do NOT rely on dirty `git status`):** Extract `Modified Files` and `Base Ref` from the target item's `## Execution Manifest` (phase) or `Resolution:` / `Outcome:` block (bug/task). Only fall back to the phase's `Files to Create / Modify`, bug's `Affected Files`, or task's `Target Files` if an older legacy entry predates `Execution Manifest`.
+   - **`bug <ID>`** (e.g., `bug BUG-001` or `bug 1`): Normalize `<ID>` to `BUG-NNN` and read **only** that `BUG-NNN` entry in `winai/bugs.md`.
+   - **`task <ID>`** (e.g., `task TASK-001` or `task 1`): Normalize `<ID>` to `TASK-NNN` and read **only** that `TASK-NNN` entry in `winai/tasks.md`.
+2. **Read Execution Manifest (Do NOT rely on dirty `git status`):** Extract `Modified Files` and `Base Ref` from the target item's `## Execution Manifest` (phase), `Resolution:` block in `winai/bugs.md` (bug), or `Outcome:` block in `winai/tasks.md` (task). Only fall back to the phase's `Files to Create / Modify`, bug's `Affected Files`, or task's `Target Files` if an older legacy entry predates `Execution Manifest`.
 3. Check what tests already exist for those files so you don't duplicate coverage. If the target already completed a dedicated test subtask that added or updated passing tests covering all changed files (and the user did not explicitly request deeper edge-case scenarios), report the existing passing coverage concisely and avoid launching a redundant second swarm wave unless genuine untested gaps remain.
 4. Plan any missing **Unit + Integration/API** tests covering the target's core behavior, validation rules, error paths, and edge cases (plus E2E only if already configured or explicitly requested), and run **Step 2: Token-Efficient Swarm Write-Then-Run Loop** below.
 5. **Update Manifest & Mark `Tests [x]` (After All Tests & Runnability Checks Pass):**
-   - Append any newly created or modified test or fix files to the target item's `Modified Files` list (avoiding duplicates).
-   - **Phase:** Mark `- [x] **Tests**` under `## Execution Manifest` → `Post-Execute Checks` in `winai/phases/phase-<XX>-*.md`, and update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` on that phase entry in `winai/roadmap.md`. If Phase `<X>` itself is a dedicated test phase in `winai/roadmap.md`, also mark its subtasks `[x]`, set `Status: Completed`, and mark Phase `<X>` `[x]` in `winai/roadmap.md`.
-   - **Bug / Task:** Update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` inside the target `BUG-NNN` (`Resolution:`) or `TASK-NNN` (`Outcome:`) entry.
+   - Append any newly created or modified test or fix files to the target item's `Modified Files` list (avoiding duplicates) in `## Execution Manifest` (phase), `Resolution:` (bug), or `Outcome:` (task).
+   - **Phase (`phase <X>`):** Mark `- [x] **Tests**` under `## Execution Manifest` → `Post-Execute Checks` in `winai/phases/phase-<XX>-*.md`, and update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` on that phase entry in `winai/roadmap.md`. If Phase `<X>` itself is a dedicated test phase in `winai/roadmap.md`, also mark its subtasks `[x]`, set `Status: Completed`, and mark Phase `<X>` `[x]` in `winai/roadmap.md`.
+   - **Bug (`bug BUG-<NNN>`):** Update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` inside the target `BUG-NNN` `Resolution:` block in `winai/bugs.md`.
+   - **Task (`task TASK-<NNN>`):** Update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` inside the target `TASK-NNN` `Outcome:` block in `winai/tasks.md`.
 
 ---
 
