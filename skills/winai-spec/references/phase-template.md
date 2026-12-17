@@ -39,3 +39,15 @@
   - `<build / typecheck / lint / test commands from winai/context.md>`
 - **Acceptance Checks:**
   - `<Observable functional check confirming phase goals>`
+
+<!-- Appended by /winai-execute upon completion:
+## Execution Manifest
+
+- **Base Ref:** `<short-sha>`
+- **Executed:** YYYY-MM-DD
+- **Modified Files:**
+  - `<exact workspace-relative path>`
+- **Post-Execute Checks:**
+  - [ ] **Tests** (`/winai-tests phase <NN>`)
+  - [ ] **Review** (`/winai-reviewer phase <NN>`)
+-->

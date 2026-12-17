@@ -20,7 +20,7 @@ Sync any missing WinAI updates into the workspace's `winai/` folder (additive-on
   - Inside `winai/`, you may **only** add missing WinAI files, sections, settings keys, or template fields so an existing `winai/` folder matches the latest WinAI templates/features.
   - **Never** overwrite, delete, or alter existing user values, model choices, `[ ]`/`[x]` statuses, notes, findings, or authored content. Do **not** create `winai/` from scratch if the project has not been initialized yet, and do **not** create `backlog.md`, `bugs.md`, `tasks.md`, or `suggestions.md` unless they already exist.
 - **Master-Detail Split:** Never bulk-read every file in `winai/phases/`. Read `winai/roadmap.md` for overall phase status, check which phase files exist in `winai/phases/`, and read **only the first unchecked (active) phase file**.
-- **Lean Bug, Task & Backlog Reading:** In `winai/bugs.md`, `winai/tasks.md`, and `winai/backlog.md`, scan headers (`## [ ] BUG-XXX:` / `## [x] BUG-XXX:`, `## [ ] TASK-XXX:` / `## [x] TASK-XXX:`, and `## [ ] backlog-XXX:` / `## [x] backlog-XXX:`) for counts and read only open `[ ]` entries—do not ingest or modify closed/promoted `[x]` bodies.
+- **Lean State Reading:** In `winai/bugs.md`, `winai/tasks.md`, and `winai/backlog.md`, scan headers (`## [ ] BUG-XXX:` / `## [x] BUG-XXX:`, `## [ ] TASK-XXX:` / `## [x] TASK-XXX:`, and `## [ ] backlog-XXX:` / `## [x] backlog-XXX:`) for counts (plus grep `- **Checks:**` lines on `[x]` entries for pending `Tests [ ]` / `Review [ ]`) and read only open `[ ]` entries—do not ingest or modify closed/promoted `[x]` bodies. In `winai/suggestions.md`, read **only** the top header + `## Index` table (never bulk-read the full file).
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load the contents of any file under `winai/logs/` into context—only append new log entries when `hold-log` is `[x]` (at most count filenames in `winai/logs/` without opening them) so historical logs never confuse current project context.
 - **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
@@ -37,11 +37,9 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
 
 1. **`winai/settings.md` (compare with [settings-template.md](../winai-init/references/settings-template.md)):**
    - If `winai/settings.md` is missing: create it from `settings-template.md`.
-   - If it exists, preserve all existing user values and model choices, and add anything missing from `settings-template.md`:
+   - If it exists, preserve all existing user values and model choices (and preserve any legacy lines cleanly—do **not** add removed `auto_run_*` or `task_*_run_*` keys to `winai/settings.md`), and add only what is missing from `settings-template.md`:
      - Missing `## Output` section or `- [ ] **summarize_output**` toggle → add it (unchecked `- [ ]` by default).
      - Missing `## Logging` section or `- [x] **hold-log**` toggle → add it (checked `- [x]` by default, never overwriting an existing user choice).
-     - Missing `## Post-Execute Automation` section or `- [ ] **auto_run_tests**` / `- [ ] **auto_run_review**` toggles → add them (unchecked `- [ ]` by default).
-     - Missing `### Task Execution (\`/winai-execute task <ID>\` Only)` subsection or any of its 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`) → add the missing subsection/toggles (unchecked `- [ ]` by default, never overwriting existing user choices).
      - Missing `## Execution & Token Efficiency` section or missing keys (`max_workers`, `swarm_workspace`, `dedicated_verifier`) → add the missing section/keys with their inline descriptions and defaults from `settings-template.md` (never overwrite existing user values).
      - Missing model keys (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) or missing key descriptions under `## What Each Setting Controls` → add only the missing key(s)/descriptions with template defaults (never alter existing model values).
      - Missing or outdated `## Valid Models (Copy & Paste)` list → add/append any missing model IDs from `settings-template.md`.
@@ -65,7 +63,10 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
    - On the **first unchecked phase** file in `winai/phases/` (if one exists) missing `## Reference Images`, add `## Reference Images\n\nNone` right before `## Technical Specification` (matching [phase-template.md](../winai-spec/references/phase-template.md)).
    - On open `## [ ] BUG-XXX:` entries in `winai/bugs.md` (if `bugs.md` exists) missing `- **Reference Images:**`, add `- **Reference Images:** None` right after `- **Affected Files:**` (matching [bugs-template.md](../winai-bug/references/bugs-template.md)). Never edit closed `[x]` bugs.
    - On open `## [ ] TASK-XXX:` entries in `winai/tasks.md` (if `tasks.md` exists) missing `- **Reference Images:**`, add `- **Reference Images:** None` right after `- **Target Files:**` (matching [tasks-template.md](../winai-task/references/tasks-template.md)). Never edit completed `[x]` tasks.
-7. **Daily Logs (`winai/logs/` — Write-Only, Do Not Read):**
+7. **`winai/suggestions.md` (compare with [suggestions-template.md](../winai-reviewer/references/suggestions-template.md)):**
+   - If `winai/suggestions.md` does **not** exist: do **not** create it.
+   - If `winai/suggestions.md` **already exists** without `> Highest Suggestion ID:` or `## Index`: inspect only the review headings and finding bullet headers (e.g., via `grep` for `^## Review:`, `^### `, and `^- \[[ x]\]`), then prepend the canonical top header (`> Highest Suggestion ID: SUG-000` if no `SUG-` IDs exist yet, or the highest existing `SUG-NNN`) and compact `## Index` table summarizing existing `## Review:` sections (`Review Scope | Date | Security | Bug | Edge | Open / Total | IDs`) at the top of `winai/suggestions.md`—preserving all existing review bodies verbatim without rewriting historical bullets—and record the migration under `WinAI updates implemented`.
+8. **Daily Logs (`winai/logs/` — Write-Only, Do Not Read):**
    - Do **not** read, parse, or load the contents of files inside `winai/logs/` during `/winai-status`. Treat `winai/logs/` strictly as write-only history so past logs never enter or confuse context.
 
 Keep an exact list of every addition applied inside `winai/` (or note that everything is already up to date).
@@ -77,23 +78,23 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
    - Project `## Overview`, `Last updated` date, core `## Tech Stack`, and `## Verification Commands` (noting any checks marked `Not configured`).
    - General `## Folder Structure` from `winai/context.md` (plus check top-level workspace folders/manifests briefly to detect if major new folders exist that aren't in `context.md` yet).
    - Count and top highlights of `## Findings` (especially Critical/High items).
-2. **Roadmap, Pages & Active Phase (`winai/roadmap.md` + `winai/phases/`):**
+2. **Roadmap, Pages, Pending Checks & Active Phase (`winai/roadmap.md` + `winai/phases/`):**
    - Summary of `## Pages` (key routes/screens planned or built).
-   - Total phases, completed (`[x]`), remaining (`[ ]`), and completion progress.
+   - Total phases, completed (`[x]`), remaining (`[ ]`), and completion progress—noting any completed `[x]` phases that still have `Tests [ ]` or `Review [ ]` in their `- **Checks:**` line.
    - Check whether each `[ ]` phase in `winai/roadmap.md` has a matching `winai/phases/phase-XX-<slug>.md` file (flag any phases awaiting spec generation).
    - For the **first unchecked phase** whose spec file exists, read that single file to report subtask progress (`completed / total` `- [x]` vs `- [ ]` tasks) and current focus.
 3. **Bug, Task & Backlog Trackers (`winai/bugs.md`, `winai/tasks.md` & `winai/backlog.md`):**
-   - In `winai/bugs.md` (if present): count open (`## [ ] BUG-`) vs. resolved (`## [x] BUG-`) bugs. For open bugs only, extract ID, title, severity, affected files (brief), and remaining `[ ]` fix tasks count.
-   - In `winai/tasks.md` (if present): count open (`## [ ] TASK-`) vs. completed (`## [x] TASK-`) tasks. For open tasks only, extract ID, title, target files (brief), and remaining `[ ]` subtasks count.
+   - In `winai/bugs.md` (if present): count open (`## [ ] BUG-`) vs. resolved (`## [x] BUG-`) bugs. For open bugs only, extract ID, title, severity, affected files (brief), and remaining `[ ]` fix tasks count. Also cheaply scan `## [x] BUG-` entries for pending `Tests [ ]` or `Review [ ]` check lines (without reading full closed bodies).
+   - In `winai/tasks.md` (if present): count open (`## [ ] TASK-`) vs. completed (`## [x] TASK-`) tasks. For open tasks only, extract ID, title, target files (brief), and remaining `[ ]` subtasks count. Also cheaply scan `## [x] TASK-` entries for pending `Tests [ ]` or `Review [ ]` check lines (without reading full completed bodies).
    - In `winai/backlog.md` (if present): count open (`## [ ] backlog-`) vs. promoted (`## [x] backlog-`) ideas. For open backlog items only, extract ID and title (keep it brief—these are non-operational ideas waiting for `/winai-spec backlog-<id>`).
 4. **Settings, Project Memory, Design System, Suggestions & Reference Images:**
-   - Report `summarize_output`, `hold-log` (and optionally count daily log filenames in `winai/logs/` if present, without ever reading any log file contents), `auto_run_tests`, `auto_run_review`, the 4 task-only toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md`.
+   - Report `summarize_output`, `hold-log` (and optionally count daily log filenames in `winai/logs/` if present, without ever reading any log file contents), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md` (ignore any legacy `auto_run_*` / `task_*_run_*` checkboxes silently).
    - Read `winai/memory.md` (if present) and report whether active project rules are configured (e.g., count of active rules, or template-only/empty).
-   - **Token-Optimization Hint (Optional):** Note briefly if all models in `winai/settings.md` are still pinned to `xhigh` (suggesting `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` / `pro` defaults to cut token burn) or if `auto_run_review` is `[x]` (reminding that automatic post-execute review runs on every phase/bug).
+   - **Token-Optimization Hint (Optional):** Note briefly if all models in `winai/settings.md` are still pinned to `xhigh` (suggesting `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` / `pro` defaults to cut token burn).
    - Check whether `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, and `winai/design/StyleGuideDarkTheme.md` have documented rules or are still blank/template-only (noting which theme style guides are populated).
    - Inspect `winai/design/pages/` recursively (ignoring `.gitkeep`): count page design assets (HTML/code, images, notes, etc.) and subfolders; list relative paths if 15 or fewer (or summarize counts per top-level subfolder if more than 15) without bulk-reading file contents.
-   - Check whether `winai/suggestions.md` exists and count unchecked `- [ ]` findings.
-   - If `winai/archives/INDEX.md` exists, read only `INDEX.md` (never bulk-read `winai/archives/version*/`) to report archived version count (`Latest Version`) and `Highest Bug ID` / `Highest Task ID` / `Highest Backlog ID` watermarks.
+   - Check whether `winai/suggestions.md` exists and read **only** its top header + `## Index` table (e.g., first 50–80 lines, never the full file) to summarize open/total findings and recent review scopes.
+   - If `winai/archives/INDEX.md` exists, read only `INDEX.md` (never bulk-read `winai/archives/version*/`) to report archived version count (`Latest Version`) and `Highest Bug ID` / `Highest Task ID` / `Highest Backlog ID` / `Highest Suggestion ID` watermarks.
    - Count image files present in `winai/ref-image/` (ignoring `.gitkeep`) and list filenames if 10 or fewer.
 5. **Project Gaps, Git Working Tree & Passive Sandbox Health Check:**
    - Check top-level test presence / `Verification Commands` (flag if tests are `Not configured` or key built phases appear untested).
@@ -125,9 +126,9 @@ Present a clear, scannable Markdown report with clickable file links (respecting
      - Open `Critical` / `High` bug → `/winai-execute bug BUG-XXX`
      - Open lightweight task in `winai/tasks.md` → `/winai-execute task TASK-XXX`
      - In-progress or next pending phase → `/winai-execute phase <N>`
-     - Completed phases lacking tests or `Not configured` test runner → `/winai-tests` (or `/winai-tests phase <N>`)
-     - Recent unreviewed code changes or completed phase → `/winai-reviewer`
-     - Unchecked items in `winai/suggestions.md` → promote bugs via `/winai-bug` or address selected suggestions
+     - Completed `[x]` phases, bugs, or tasks with pending `Tests [ ]` or `Review [ ]` → surface them explicitly with exact copyable fresh-chat commands (e.g., `/winai-tests phase <NN>`, `/winai-reviewer phase <NN>`, `/winai-tests bug BUG-<NNN>`, `/winai-reviewer bug BUG-<NNN>`, `/winai-tests task TASK-<NNN>`, `/winai-reviewer task TASK-<NNN>`)
+     - Missing test runner (`Not configured`) or untested legacy phases → `/winai-tests`
+     - Unchecked items in `winai/suggestions.md` → promote confirmed findings via `/winai-bug SUG-NNN` or address selected suggestions
      - Accumulated completed phases (`>= 8` `[x]` phases in `winai/roadmap.md`), closed bugs (`>= 10` `[x]` bugs in `winai/bugs.md`), completed tasks (`>= 10` `[x]` tasks in `winai/tasks.md`), or completed suggestions (`>= 10` `[x]` items in `winai/suggestions.md`) → `/winai-archive` to keep active context lean while preserving history
      - All phases & bugs complete with uncommitted work → review & commit changes, or `/winai-spec` for the next milestone.
 7. **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

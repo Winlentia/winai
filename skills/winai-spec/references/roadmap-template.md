@@ -1,6 +1,6 @@
 # Project Roadmap
 
-> High-level phase tracker. Granular technical specs and subtasks live in `winai/phases/`.
+> High-level phase tracker. Granular technical specs and subtasks live in `winai/phases/`. Completed `[x]` phases also record `- **Checks:** Tests [ ] · Review [ ]` updated by `/winai-execute`, `/winai-tests`, and `/winai-reviewer`.
 
 ## Pages
 

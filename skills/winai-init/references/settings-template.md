@@ -11,20 +11,6 @@
 
 - [x] **hold-log** — Check (`[x]`, default) to automatically log every WinAI turn (timestamp, full verbatim request, attached images saved as JPEGs in `images/`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` (e.g., `winai/logs/2026-12-06/2026-12-06.md`). Logs are **write-only**—WinAI skills only append to them and never read them back into context. Uncheck (`[ ]`) to disable daily logging.
 
-## Post-Execute Automation
-
-- [ ] **auto_run_tests** — Check (`[x]`) to automatically run `/winai-tests` right after `/winai-execute` finishes a phase or bug, instead of asking first.
-- [ ] **auto_run_review** — Check (`[x]`) to automatically run `/winai-reviewer` right after `/winai-execute` finishes a phase or bug (after `/winai-tests` if run), instead of asking first.
-
-### Task Execution (`/winai-execute task <ID>` Only)
-
-> These four toggles apply **only** to `/winai-execute task <ID>` and do not affect phases or bugs.
-
-- [ ] **task_auto_run_tests** — Check (`[x]`) to automatically run `/winai-tests` right after `/winai-execute task <ID>` finishes, instead of asking first.
-- [ ] **task_auto_run_review** — Check (`[x]`) to automatically run `/winai-reviewer` right after `/winai-execute task <ID>` finishes (after `/winai-tests` if run), instead of asking first.
-- [ ] **task_disable_run_tests** — Check (`[x]`) to skip `/winai-tests` completely after `/winai-execute task <ID>` without asking (takes precedence over `task_auto_run_tests`).
-- [ ] **task_disable_run_review** — Check (`[x]`) to skip `/winai-reviewer` completely after `/winai-execute task <ID>` without asking (takes precedence over `task_auto_run_review`).
-
 ## Execution & Token Efficiency
 
 - **max_workers:** 3 — Soft cap on parallel authoring workers per wave (groups small or coupled files into 2–3 cohesive workstreams instead of spawning 1 worker per small file).

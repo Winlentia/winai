@@ -14,3 +14,4 @@
   - [ ] `<Concrete implementation subtask 2>`
 - **Verification:** `<Exact command(s) or visual/smoke check(s) to confirm the change>`
 - **Outcome:** Pending
+<!-- Upon task completion, /winai-execute replaces Pending with Summary, Base Ref, Modified Files, Verification, and Checks: Tests [ ] · Review [ ]. -->

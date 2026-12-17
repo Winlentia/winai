@@ -4,24 +4,25 @@ description: >-
   Execute a planned WinAI phase (/winai-execute phase <N>), tracked bug (/winai-execute bug <ID>),
   or lightweight task (/winai-execute task <ID>) autonomously and idempotently in Antigravity,
   proactively parallelizing disjoint workstreams via Antigravity's swarm tool, enforcing the
-  Verification Gate before updating winai/ state files, and handling post-execution /winai-tests
-  and /winai-reviewer per winai/settings.md.
+  Verification Gate before updating winai/ state files, recording an Execution Manifest
+  (Base Ref, Modified Files, Tests/Review check status), and providing copyable fresh-chat
+  /winai-tests and /winai-reviewer commands without in-chat chaining.
   Use when the user runs /winai-execute or asks to execute a WinAI phase, fix a tracked WinAI bug,
   or implement a tracked WinAI task.
 ---
 
 # WinAI Execute (`/winai-execute <phase N | bug ID | task ID>`)
 
-Route execution to a planned phase, tracked bug, or lightweight task, divide independent workstreams into an Antigravity **`swarm`** whenever 2+ disjoint streams exist (without creating unnecessary workers), pass the Verification Gate, synchronize `winai/` state files, and handle post-execution `/winai-tests` and `/winai-reviewer` per `winai/settings.md`.
+Route execution to a planned phase, tracked bug, or lightweight task, divide independent workstreams into an Antigravity **`swarm`** whenever 2+ disjoint streams exist (without creating unnecessary workers), pass the Verification Gate, record the Execution Manifest in `winai/` state files, and end cleanly with copyable fresh-chat `/winai-tests`, `/winai-reviewer`, and next-step commands.
 
 ## Constraints
 
 - **Explicit Swarm Authorization:** This skill **explicitly instructs you to call Antigravity's `swarm` tool** whenever the target splits into 2+ disjoint workstreams. Do **not** skip `swarm` out of habit or assume "doing it directly feels faster"—if multiple independent streams exist, you MUST launch the swarm so parallel work appears and executes in the Swarm UI.
 - **Right-Sized Parallel Division (`max_workers`):** Group unchecked tasks into **cohesive, non-overlapping workstreams** capped by `max_workers` from `winai/settings.md` (default `3` if missing). Bundle small files (e.g., `<300` lines), sibling helpers/types, or tightly coupled module + test pairs into 2–3 substantial streams rather than spawning 1 fresh worker per small file (which multiplies base prompt and context-reading overhead). Only spawn 4+ workers when `max_workers` is configured higher or the phase spans genuinely large, independent subsystems. Keep same-file or strictly sequential edits together, and never spawn narrator/manager workers or a worker for a trivial edit.
 - **Workspace-Aware Worker Discipline (`swarm_workspace`):**
-  - When `swarm_workspace` is `share` (default): use **write-first, verify-once**. Isolated git worktrees omit gitignored local dependency directories and build caches (such as `node_modules/`, `.venv/`, `vendor/`, `target/`, `.gradle/`, `DerivedData/`, or `bin/`/`obj/`). Workers in `share` mode MUST NEVER install packages, symlink or copy gitignored dependency/cache directories, or run project-wide build/typecheck/lint/test suites inside isolated worktrees—they write complete, clean code strictly from the coordinator's blueprint and report back immediately so verification runs once in the main workspace after landing.
+  - When `swarm_workspace` is `share` (default): use **write-first, verify-once**. Isolated git worktrees omit gitignored local dependency directories and build caches (such as `node_modules/`, `.venv/`, `vendor/`, `target/`, `.gradle/`, `DerivedData/`, or `bin/`/`obj/`). Workers in `share` mode MUST NEVER install packages, symlink or copy gitignored dependency/cache directories, invoke compilers or interpreters (`swift -e`, `node`, `python`, `xcodebuild`, `swift test`, etc.), or run project-wide build/typecheck/lint/test suites inside isolated worktrees—they write complete, clean code strictly from the coordinator's blueprint and report back immediately so verification runs once in the main workspace after landing.
   - When `swarm_workspace` is `inherit`: workers edit strictly non-overlapping files directly in the main workspace (sharing existing local toolchains/dependencies with zero file-copy landing overhead).
-- **Strong-Orchestrator, Fine-Tuned Worker Briefs (Inline, Never Just Point):** The main chat runs the stronger model with deep knowledge of the project, while fresh swarm workers see zero conversation history and often run on smaller/faster models (`worker_model`, `verifier_model`). Do **all** codebase discovery, contract design, and ambiguity resolution in the main chat **before** spawning workers. Every worker `brief` MUST be a fine-tuned, self-contained implementation blueprint using the mandatory 8-section template in Step 2—never a vague summary and **never** lazy file pointers like `"see phase-XX.md"`, `"follow DesignSystem.md"`, or `"check existing types"`. Paste exact goals, verbatim spec/acceptance criteria, exact inspected code snippets/signatures/import paths, shared cross-worker contracts, verbatim `winai/memory.md` rules, concrete design/theme tokens, written visual descriptions of referenced images, and file-by-file instructions directly into the brief.
+- **Strong-Orchestrator, Fine-Tuned Worker Briefs (Contract-First, Not Full-File Pre-Reading):** The main chat runs the stronger model with deep knowledge of the project, while fresh swarm workers see zero conversation history and often run on smaller/faster models (`worker_model`, `verifier_model`). Resolve architecture, cross-worker contracts, and ambiguities in the main chat **before** spawning workers—inspecting **only** cross-worker contract boundaries, public signatures/types, symbol callers (`grep`), and targeted line ranges rather than reading entire owned implementation files end-to-end (each worker reads its own assigned files directly in 1 batched turn so `edit_file` matches exact on-disk text). Every worker `brief` MUST be a fine-tuned, self-contained implementation blueprint using the mandatory 8-section template in Step 2—never a vague summary and **never** lazy file pointers like `"see phase-XX.md"`, `"follow DesignSystem.md"`, or `"check existing types"`. Paste exact goals, verbatim spec/acceptance criteria, exact cross-worker contracts/signatures/import paths, verbatim `winai/memory.md` rules, concrete design/theme tokens, written visual descriptions of referenced images, and deterministic file-by-file blueprints directly into the brief.
 - **Single Verification Gate (Zero Duplicate Runs):** Never run the full Verification Gate twice back-to-back across `verifier` and the coordinator. Respect `dedicated_verifier` (`auto` | `always` | `never`, default `auto`): in `auto`, spawn a dedicated `verifier` only when 4+ authoring workers were used (for 2–3 workers, the coordinator verifies directly once). Whenever `verifier` runs and passes on the integrated workspace, the coordinator does **not** re-run the same checks unless fixing reported failures.
 - **Diff-First Landing (No Full-File Re-Reads):** When inspecting or landing worker outputs, check `git diff --stat` and targeted diff hunks at cross-worker contract boundaries—never re-read entire multi-hundred-line landed files end-to-end unless diagnosing a failure or conflict.
 - **Idempotent Execution:** Always skip `- [x]` tasks and resume from the first unchecked `- [ ]` item. Mark each subtask `- [x]` as soon as its work is landed so interrupted runs resume cleanly.
@@ -30,31 +31,28 @@ Route execution to a planned phase, tracked bug, or lightweight task, divide ind
 - **Master-Detail Split & Lean Bug/Task Reading:** Load only `winai/context.md`, `winai/memory.md` (if present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or both when the app supports both themes), relevant page-specific assets under `winai/design/pages/` for pages in scope, and the single target phase file, single target bug entry, or single target task entry. Never bulk-load unrelated phase files, unrelated page folders, or closed `[x]` bugs/tasks.
 - **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the coordinator nor in swarm workers)—only append new entries when `hold-log` is `[x]` so historical logs never confuse execution.
 - **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
-- **Git Discipline, Commit Reminder & Copyable Next Step:** Do not run `git commit` or `git push`; leave commits to the user. At the very end of every completed `/winai-execute` run (phase, bug, or task—after any post-execution `/winai-tests` and `/winai-reviewer` steps finish or are skipped), always end your final reply with:
-  1. A brief commit reminder:
+- **Decoupled Fresh-Chat Checks & Execution Manifest (No In-Chat Chaining):**
+  - Context and token savings are top priority: **never** chain `/winai-tests` or `/winai-reviewer` inside the same `/winai-execute` conversation, and **never** prompt via `ask_question` to run them in-session.
+  - Keep `winai/settings.md` parsing resilient: if an older project's `winai/settings.md` still contains legacy post-execute checkboxes (`auto_run_tests`, `auto_run_review`, `task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), ignore them silently without error.
+  - **Capture `Base Ref` Before Editing Code:** At the start of `/winai-execute`, run `git rev-parse --short HEAD` (or record `None` if not a git repo) so the Execution Manifest captures an exact commit baseline even if the user commits before running `/winai-tests` or `/winai-reviewer`.
+- **Git Discipline, Fresh-Chat Checks, Commit Reminder & Copyable Commands:** Do not run `git commit` or `git push`; leave commits to the user. At the very end of every completed `/winai-execute` run (phase, bug, or task), always end your final reply with:
+  1. A brief **Recommended Fresh-Chat Checks** line giving an objective 1-line `Recommended` / `Optional` note for Tests (including coverage ratio on changed files—noting `Optional` when the executed phase already included a passing test subtask covering all changed files or high `>= 85–90%` passing coverage) and Review (`Recommended` for logic, APIs, auth/security, state, bug fixes, or non-trivial UI behavior; `Optional` for purely cosmetic/copy/CSS/doc tweaks).
+  2. A brief commit reminder:
      > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-  2. A **Next Step** suggestion with the exact next WinAI command in its own fenced code block (so the user can one-click copy it directly from chat—for example, the next unchecked phase, open bug, or open task, or `/winai-status` if all items are complete):
-     ```text
-     /winai-execute phase <next>
-     ```
+  3. Separate copyable fenced code blocks for the next fresh-chat commands:
+     - `/winai-tests phase <NN>` (or `/winai-tests bug BUG-<NNN>` / `/winai-tests task TASK-<NNN>`)
+     - `/winai-reviewer phase <NN>` (or `/winai-reviewer bug BUG-<NNN>` / `/winai-reviewer task TASK-<NNN>`)
+     - Next open `/winai-execute ...` (or `/winai-status` if all items are complete)
 - **Daily Log (`hold-log` — Write-Only):** Before ending every `/winai-execute` turn (Phase, Bug, or Task), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
-- **Post-Execution Tests → Review Pipeline:**
-  - **Phases & Bugs:** Check `winai/settings.md` for `auto_run_tests` and `auto_run_review`:
-    - First handle `/winai-tests` (`[x]` runs it automatically without asking; `[ ]` or missing asks via `ask_question`).
-    - Second (after `/winai-tests` completes or is skipped) handle `/winai-reviewer` (`[x]` runs it automatically without asking; `[ ]` or missing asks via `ask_question`).
-  - **Tasks (`task <ID>` Only):** Ignore `auto_run_tests` / `auto_run_review` and use **only** the four task-specific toggles in `winai/settings.md`:
-    - First handle `/winai-tests`: if `task_disable_run_tests` is `[x]`, skip silently without asking (takes precedence over `task_auto_run_tests`); else if `task_auto_run_tests` is `[x]`, run automatically without asking; else ask via `ask_question`.
-    - Second handle `/winai-reviewer`: if `task_disable_run_review` is `[x]`, skip silently without asking (takes precedence over `task_auto_run_review`); else if `task_auto_run_review` is `[x]`, run automatically without asking; else ask via `ask_question`.
-  - **Prompt Format (Required on Every `ask_question` for Tests / Review):** Always include a **very short 1-sentence detail** of what was just executed plus **`WinAI Suggestion: Yes` or `WinAI Suggestion: No`** (with a brief 2–5 word reason) directly in the question text, and place `(Recommended)` first on the option matching your suggestion (`Yes` for logic, APIs, auth/security, state, bug fixes, or non-trivial UI behavior; `No` for purely cosmetic/copy/CSS/doc tweaks or already-covered trivial edits).
-    - **Code Coverage on `/winai-tests` Prompts:** On every `/winai-tests` prompt, also include the current **code coverage for the changes** (e.g., `Coverage: 90% of changed code is covered right now` if a coverage tool/flag reported it during the Verification Gate or can be read cheaply from the runner; otherwise a concise file-level ratio such as `Coverage: 2/4 changed files tested` or `Coverage: 0% (no tests for changed files yet)`). When changed code already has high passing coverage (e.g., `>= 85–90%`) with no major untested edge cases, set `WinAI Suggestion: No` and place `(Recommended)` on `"No — skip tests for now"`.
 
-## Step 1: Parse & Route Target
+## Step 1: Parse Target & Capture Base Ref
 
 Determine the target from the user's argument:
 - **Phase route:** Matches `phase <N>`, `phase 0<N>`, or a phase number/filename (e.g., `phase 1`, `phase 02`, `phase-02-api`). Normalize `<N>` to two digits (`01`, `02`, ...).
 - **Bug route:** Matches `bug <ID>` or `BUG-NNN` (e.g., `bug BUG-001`, `bug 1`, `BUG-003`). Normalize `<ID>` to `BUG-NNN` (zero-padded to 3 digits).
 - **Task route:** Matches `task <ID>` or `TASK-NNN` (e.g., `task TASK-001`, `task 1`, `TASK-003`). Normalize `<ID>` to `TASK-NNN` (zero-padded to 3 digits).
 - **Missing or ambiguous target:** Inspect `winai/roadmap.md` (find the first `[ ]` phase), open `## [ ] BUG-` headers in `winai/bugs.md`, and open `## [ ] TASK-` headers in `winai/tasks.md`, list the available open targets, and ask the user which one to execute.
+- **Capture `Base Ref` (Mandatory Before Any Code Edits):** Run `git rev-parse --short HEAD` (or record `None` if the workspace is not a git repository) before editing any application code, and retain that `<short-sha>` to write into the Execution Manifest when closing the phase, bug, or task.
 
 ---
 
@@ -66,14 +64,14 @@ Immediately after loading minimal context (Route A Step 1, Route B Step 1, or Ro
 
 Whenever the unchecked tasks split into 2 or more non-overlapping file/directory ownership slices (for example: `backend/` vs. `frontend/` vs. `docker-compose.yml`; Router/Module A vs. Router/Module B vs. tests; Page/Component A vs. Page/Component B; schema/seeds vs. CLI tooling), **you MUST execute them via Antigravity `swarm`**:
 
-1. **Read Execution Settings, Inspect Existing Source Code & Minimal Prerequisite Check:**
+1. **Read Execution Settings, Contract-First Code Inspection & Minimal Prerequisite Check:**
    - Read `winai/settings.md` (if present; parse the leading value before any `—` description and fall back to defaults when missing):
      - `max_workers`: default `3`
      - `swarm_workspace`: `share` | `inherit` (default `share`)
      - `dedicated_verifier`: `auto` | `always` | `never` (default `auto`)
      - `worker_model`: default `gemini-4-hydrogen-high` (if `inherit`, leave `model` unset)
      - `verifier_model`: default `gemini-4-hydrogen-medium` (if `inherit`, leave `model` unset)
-   - **Mandatory Pre-Spawn Code Inspection (Strong-Model Discovery First):** Before calling `swarm(action: "add")`, inspect the existing source files that workers will modify, import from, or integrate with (existing types/interfaces, schemas, stores, API clients, routers, barrel exports, shared helpers, and 1–2 sibling pattern files). Do **not** push codebase discovery onto lower-tier workers—extract the exact import paths, signatures, types, and existing patterns now so you can paste them verbatim into each worker's brief.
+   - **Contract-First Pre-Spawn Inspection (No Double Full-File Reads):** Before calling `swarm(action: "add")`, inspect **only** cross-worker contract boundaries, public signatures/types/interfaces, shared schemas/stores/routers/barrel exports, symbol callers (`grep`), and targeted line ranges needed to define exact cross-worker interfaces and prevent signature mismatches. Do **not** read entire owned implementation files end-to-end in the main coordinator when a swarm worker will read and edit those exact files directly—each worker reads its own assigned files in 1 batched turn so `edit_file` matches exact verbatim text on disk without paying double full-file read cost.
    - Only run a tiny prerequisite step directly in your workspace if downstream workers literally cannot write code without a single shared contract/schema file. Do **not** absorb parallelizable work into a prerequisite step.
 2. **Start the Swarm with Fine-Tuned, Self-Contained Briefs (Right-Sized Parallelism):**
    - Call `swarm(action: "title", title: "WinAI Phase <NN>: <Short Title>")` (or `"WinAI <BUG-ID> Fix"` / `"WinAI <TASK-ID>: <Short Title>"`).
@@ -89,11 +87,15 @@ Whenever the unchecked tasks split into 2 or more non-overlapping file/directory
      2. **`## 2. Assigned Subtasks (Verbatim)`** — Copy the exact `- [ ]` subtasks this worker owns verbatim.
      3. **`## 3. Owned Files & Hard Boundaries`** — Exact workspace-relative file paths to create or modify, plus explicit do-not-touch boundaries (strictly disjoint across workers; never edit sibling workers' files or anything inside `winai/`—the coordinator exclusively owns `winai/`—and never read or search `winai/logs/`).
      4. **`## 4. Verbatim Spec & Acceptance Criteria`** — Paste the relevant Technical Specification, behavior rules, and acceptance criteria from the phase/bug/task file verbatim (never compress complex requirements into a 1-line paraphrase).
-     5. **`## 5. Existing Code Context & Shared Cross-Worker Contracts`** — Paste exact inspected code snippets, existing type/interface definitions, import paths, helper signatures, and router/store registration patterns this worker needs, PLUS exact cross-worker contracts (exported symbol names, route URLs, request/response payloads, prop types, DB/data fields) that parallel workers produce or consume so streams integrate with zero mismatches.
+     5. **`## 5. Existing Code Context & Shared Cross-Worker Contracts`** — Paste exact cross-worker contracts (exported symbol names, public signatures/types, route URLs, request/response payloads, prop types, DB/data fields), exact import paths, helper signatures, and targeted reference snippets needed for clean integration—without dumping full bodies of owned files that this worker will read directly.
      6. **`## 6. File-by-File Implementation Blueprint`** — Concrete, deterministic instructions for **each** owned file: what to create/modify, exact exports, state transitions, loading/empty/error states, validation rules, and specific edge cases to handle so the worker never has to guess architecture.
      7. **`## 7. Mandatory Rules, Design Tokens & Visual Notes`** — Paste all active project rules from `winai/memory.md` verbatim (if present), relevant conventions from `winai/context.md`, exact styling/token values from `winai/design/DesignSystem.md` and the applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`, or both if dual-theme), plus exact `winai/design/pages/...` and `winai/ref-image/...` paths **alongside your written description of the exact layout, colors, spacing, and UI states shown in those visuals** (so even weaker vision/text models match them accurately).
-     8. **`## 8. Execution & Reporting Rules`** — Include the exact workspace rule:
-        - **When `workspace: "share"`:** *"Write-first mode in an isolated git worktree: gitignored local dependency/cache folders (e.g., `node_modules/`, `.venv/`, `vendor/`, `target/`, `.gradle/`, `DerivedData/`, `bin/`/`obj/`) are intentionally absent. Do NOT install packages, create/symlink dependency or cache directories, or run project-wide build/typecheck/lint/test suites here. Write complete, clean code strictly matching the blueprint and report back immediately; the coordinator will land all files and run the Verification Gate once in the main workspace."*
+     8. **`## 8. Execution & Reporting Rules`** — Include the **Batching & Zero-Wandering Rule** plus the exact workspace rule:
+        - **Batching & Zero-Wandering Rule (Mandatory):**
+          - *"Read all of your owned target files in **parallel batches** (1–2 turns max) instead of reading 1 file per turn."*
+          - *"Do **not** run repo-wide discovery commands (`ls -la`, `find`, `rg`, `grep` sweeps across unrelated folders) — all exact owned file paths and cross-worker contracts are already provided in this brief."*
+          - *"Prefer batched `edit_file(Edits: [...])` calls per file and edit multiple independent owned files in parallel in the same turn when practical."*
+        - **When `workspace: "share"`:** *"Write-first mode in an isolated git worktree: gitignored local dependency/cache folders (e.g., `node_modules/`, `.venv/`, `vendor/`, `target/`, `.gradle/`, `DerivedData/`, `bin/`/`obj/`) are intentionally absent. Do NOT install packages, create/symlink dependency or cache directories, invoke compilers or interpreters (`swift -e`, `node`, `python`, `xcodebuild`, `swift test`, etc.), or run project-wide build/typecheck/lint/test suites here. Write complete, clean code strictly matching the blueprint and report back immediately; the coordinator will land all files and run the Verification Gate once in the main workspace."*
         - **When `workspace: "inherit"`:** *"Touch ONLY your owned file paths. Do not run heavy project-wide test/build suites concurrently while sibling workers are mid-edit (at most a fast targeted file check if conflict-free), and report back once all owned files are complete."*
         - **Always include:** *"Return a full, detailed report (exact files changed, exported contracts implemented, edge cases handled, and any assumptions or caveats) to the coordinator—even if `summarize_output` is `[x]` in `winai/settings.md`."*
    - **Pre-Flight Completeness Check (Mandatory Before Calling `swarm(action: "add")`):** Before spawning, verify every worker brief has all 8 sections concretely filled, zero `"TBD"` placeholders, zero lazy `"see <doc>"` pointers without inlined content, and 100% disjoint file ownership across workers.
@@ -157,37 +159,42 @@ State in one brief sentence why execution is single-stream (e.g., *"Executing di
   2. Re-run the checks until every applicable check passes.
 - If no automated checks are configured in the project, run the closest available validation (compile/syntax/smoke check) and record exactly what was verified.
 
-### 4. Close Phase, Sync State & Post-Execution Prompts (`/winai-tests` → `/winai-reviewer`)
+### 4. Close Phase, Write Execution Manifest & Fresh-Chat Handoff
 
 Only after all subtasks are `- [x]` and the Verification Gate passes:
-1. In `winai/phases/phase-<NN>-*.md`, set **Status** to `Completed` and append a brief `## Verification Results` summary (commands run + pass status).
-2. In `winai/roadmap.md`, change the corresponding Phase `<NN>` checkbox from `- [ ]` to `- [x]`.
+1. In `winai/phases/phase-<NN>-*.md`, set **Status** to `Completed`, append a brief `## Verification Results` summary (commands run + pass status), and append `## Execution Manifest` with the captured `Base Ref` and exact workspace-relative modified/created files:
+   ```markdown
+   ## Execution Manifest
+
+   - **Base Ref:** `<short-sha>`
+   - **Executed:** YYYY-MM-DD
+   - **Modified Files:**
+     - `<exact workspace-relative path>`
+   - **Post-Execute Checks:**
+     - [ ] **Tests** (`/winai-tests phase <NN>`)
+     - [ ] **Review** (`/winai-reviewer phase <NN>`)
+   ```
+2. In `winai/roadmap.md`, change the corresponding Phase `<NN>` checkbox from `- [ ]` to `- [x]` and add/update a single compact check line on that phase entry:
+   ```markdown
+     - **Checks:** Tests [ ] · Review [ ]
+   ```
 3. If the phase introduced or updated design system tokens, styling rules, or theme palettes, update `winai/design/DesignSystem.md` and/or the relevant theme style guide (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`) so all design system changes stay documented there.
 4. If the phase changed core dependencies, folder structure, or verification commands, either update those lines in `winai/context.md` or recommend running `/winai-init`.
 5. Summarize completion to the user (with links to the updated phase file, `winai/roadmap.md`, modified application files, execution mode used, and verification output).
-6. **Step 6A — Run or Ask `/winai-tests` First:** Read `winai/settings.md` (if present):
-   - If `- [x] **auto_run_tests**` is checked: tell the user in one line that `/winai-tests phase <NN>` is starting automatically per `winai/settings.md`, and immediately read and execute the `winai-tests` skill targeting Phase `<NN>` (Mode 2).
-   - Otherwise (`[ ]` or missing): call `ask_question` with:
-     - Question: `"Phase <NN>: <Very short 1-sentence detail of what was executed>. Coverage: <X% on changed files | N/M changed files tested>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests phase <NN> now?"`
-     - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
-       - When `Yes`: `"(Recommended) Yes — run /winai-tests phase <NN> now"`, `"No — skip tests for now"`
-       - When `No`: `"(Recommended) No — skip tests for now"`, `"Yes — run /winai-tests phase <NN> now"`
-     - If the user chooses **Yes**, immediately read and execute the `winai-tests` skill targeting Phase `<NN>`.
-7. **Step 6B — Run or Ask `/winai-reviewer` Second (after `/winai-tests` completes, or right away if tests were skipped):** Read `winai/settings.md` (if present):
-   - If `- [x] **auto_run_review**` is checked: tell the user in one line that `/winai-reviewer` is starting automatically per `winai/settings.md`, and immediately read and execute the `winai-reviewer` skill targeting Phase `<NN>`'s modified files (plus any test/fix files modified during Step 6A), writing findings to `winai/suggestions.md` without modifying code.
-   - Otherwise (`[ ]` or missing): call `ask_question` with:
-     - Question: `"Phase <NN>: <Very short 1-sentence detail of what was executed>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-reviewer (Edge Case, Bug & Security) now?"`
-     - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
-       - When `Yes`: `"(Recommended) Yes — run /winai-reviewer now"`, `"No — skip review for now"`
-       - When `No`: `"(Recommended) No — skip review for now"`, `"Yes — run /winai-reviewer now"`
-     - If the user chooses **Yes**, immediately read and execute the `winai-reviewer` skill targeting Phase `<NN>`'s modified files (plus any files changed during Step 6A), writing findings to `winai/suggestions.md` without modifying code.
-8. **Final Commit Reminder & Copyable Next Step:** Once Steps 6A and 6B are finished (or skipped), check `winai/roadmap.md` for the next unchecked `[ ]` phase (e.g., Phase `<NN+1>`) and end your final response with:
-   > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-
-   Followed by a **Next Step** line and the exact next command in a fenced code block so the user can copy it with one click (e.g., `/winai-execute phase <next>`, or `/winai-status` / `/winai-spec` if all phases are complete):
-   ```text
-   /winai-execute phase <next>
-   ```
+6. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Check `winai/roadmap.md` for the next unchecked `[ ]` phase (or `/winai-status` if all items are complete) and end your final response cleanly with:
+   1. **Recommended Fresh-Chat Checks:** A concise 1-line objective note for **Tests** (`Recommended` / `Optional`, including coverage ratio on changed files—explicitly noting `Optional` if Phase `<NN>` already included a passing test subtask covering all changed files) and **Review** (`Recommended` / `Optional` with brief reason).
+   2. Commit reminder:
+      > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
+   3. Copyable fenced code blocks for the next fresh-chat commands:
+      ```text
+      /winai-tests phase <NN>
+      ```
+      ```text
+      /winai-reviewer phase <NN>
+      ```
+      ```text
+      /winai-execute phase <next>
+      ```
 
 ---
 
@@ -216,39 +223,32 @@ Only after all subtasks are `- [x]` and the Verification Gate passes:
 - Otherwise, run the bug's **Verification** check plus relevant build, typecheck, lint, and test commands from `winai/context.md` once on the integrated workspace.
 - If any check fails, fix the issue and re-run until all checks pass.
 
-### 4. Close Bug, Record Resolution & Post-Execution Prompts (`/winai-tests` → `/winai-reviewer`)
+### 4. Close Bug, Record Resolution Manifest & Fresh-Chat Handoff
 
 Only after all Fix Tasks are `- [x]` and the Verification Gate passes:
 1. In `winai/bugs.md`, change the bug's heading from `## [ ] BUG-<NNN>:` to `## [x] BUG-<NNN>:`.
-2. Replace `Resolution: Pending` with a concise structured resolution:
+2. Replace `Resolution: Pending` with a concise structured resolution including the Execution Manifest fields (`Base Ref`, `Modified Files`, `Checks`):
    - **Root Cause:** Confirmed root cause of the bug.
    - **Fix Summary:** Brief explanation of the fix applied.
+   - **Base Ref:** `<short-sha>`
    - **Modified Files:** Exact workspace-relative list of changed files.
    - **Verification:** Commands/checks run and results.
+   - **Checks:** Tests [ ] · Review [ ]
 3. Summarize completion to the user (with a link to `winai/bugs.md`, modified files, and verification summary).
-4. **Step 4A — Run or Ask `/winai-tests` First:** Read `winai/settings.md` (if present):
-   - If `- [x] **auto_run_tests**` is checked: tell the user in one line that `/winai-tests` is starting automatically per `winai/settings.md`, and immediately read and execute the `winai-tests` skill scoped to `BUG-<NNN>`'s modified files and fix behavior (Mode 2/3).
-   - Otherwise (`[ ]` or missing): call `ask_question` with:
-     - Question: `"BUG-<NNN>: <Very short 1-sentence detail of what was fixed>. Coverage: <X% on changed files | N/M changed files tested>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests now?"`
-     - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
-       - When `Yes`: `"(Recommended) Yes — run /winai-tests now"`, `"No — skip tests for now"`
-       - When `No`: `"(Recommended) No — skip tests for now"`, `"Yes — run /winai-tests now"`
-     - If the user chooses **Yes**, immediately read and execute the `winai-tests` skill scoped to `BUG-<NNN>`'s modified files and fix behavior.
-5. **Step 4B — Run or Ask `/winai-reviewer` Second (after `/winai-tests` completes, or right away if tests were skipped):** Read `winai/settings.md` (if present):
-   - If `- [x] **auto_run_review**` is checked: tell the user in one line that `/winai-reviewer` is starting automatically per `winai/settings.md`, and immediately read and execute the `winai-reviewer` skill targeting `BUG-<NNN>`'s modified files (plus any test/fix files modified during Step 4A), writing findings to `winai/suggestions.md` without modifying code.
-   - Otherwise (`[ ]` or missing): call `ask_question` with:
-     - Question: `"BUG-<NNN>: <Very short 1-sentence detail of what was fixed>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-reviewer (Edge Case, Bug & Security) now?"`
-     - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
-       - When `Yes`: `"(Recommended) Yes — run /winai-reviewer now"`, `"No — skip review for now"`
-       - When `No`: `"(Recommended) No — skip review for now"`, `"Yes — run /winai-reviewer now"`
-     - If the user chooses **Yes**, immediately read and execute the `winai-reviewer` skill targeting `BUG-<NNN>`'s modified files (plus any files changed during Step 4A), writing findings to `winai/suggestions.md` without modifying code.
-6. **Final Commit Reminder & Copyable Next Step:** Once Steps 4A and 4B are finished (or skipped), scan open `## [ ] BUG-` headers in `winai/bugs.md` (or fall back to the next `[ ]` phase in `winai/roadmap.md` / `/winai-status` if no open bugs remain) and end your final response with:
-   > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-
-   Followed by a **Next Step** line and the exact next command in a fenced code block so the user can copy it with one click (e.g., `/winai-execute bug BUG-<next>`, `/winai-execute phase <next>`, or `/winai-status`):
-   ```text
-   /winai-execute bug BUG-<next>
-   ```
+4. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Scan open `## [ ] BUG-` headers in `winai/bugs.md` (falling back to the next `[ ]` phase in `winai/roadmap.md` or `/winai-status` if no open bugs remain) and end your final response cleanly with:
+   1. **Recommended Fresh-Chat Checks:** A concise 1-line objective note for **Tests** (`Recommended` / `Optional`, including coverage ratio on changed files) and **Review** (`Recommended` / `Optional` with brief reason).
+   2. Commit reminder:
+      > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
+   3. Copyable fenced code blocks for the next fresh-chat commands:
+      ```text
+      /winai-tests bug BUG-<NNN>
+      ```
+      ```text
+      /winai-reviewer bug BUG-<NNN>
+      ```
+      ```text
+      /winai-execute bug BUG-<next>
+      ```
 
 ---
 
@@ -275,38 +275,29 @@ Only after all Fix Tasks are `- [x]` and the Verification Gate passes:
 - Otherwise, run the task's **Verification** check plus relevant build, typecheck, lint, or smoke checks from `winai/context.md` once on the integrated workspace.
 - If any check fails, fix the issue and re-run until all checks pass.
 
-### 4. Close Task, Record Outcome & Task-Specific Post-Execution Controls
+### 4. Close Task, Record Outcome Manifest & Fresh-Chat Handoff
 
 Only after all subtasks are `- [x]` and the Verification Gate passes:
 1. In `winai/tasks.md`, change the task's heading from `## [ ] TASK-<NNN>:` to `## [x] TASK-<NNN>:`.
-2. Replace `Outcome: Pending` with a concise structured summary:
+2. Replace `Outcome: Pending` with a concise structured summary including the Execution Manifest fields (`Base Ref`, `Modified Files`, `Checks`):
    - **Summary:** Brief explanation of what was implemented.
+   - **Base Ref:** `<short-sha>`
    - **Modified Files:** Exact workspace-relative list of changed files.
    - **Verification:** Commands/checks run and results.
+   - **Checks:** Tests [ ] · Review [ ]
 3. If the task intentionally updated design system tokens, styling rules, or theme palettes, update `winai/design/DesignSystem.md` and/or `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`.
 4. Summarize completion to the user (with a link to `winai/tasks.md`, modified files, and verification summary).
-5. **Step 4A — Task Tests (`task_disable_run_tests` / `task_auto_run_tests` ONLY):** Read `winai/settings.md` (if present; do **not** read `auto_run_tests` here—only the task-specific toggles apply):
-   - If `- [x] **task_disable_run_tests**` is checked: skip `/winai-tests` silently without asking (takes precedence even if `task_auto_run_tests` is also checked).
-   - Else if `- [x] **task_auto_run_tests**` is checked: tell the user in one line that `/winai-tests` is starting automatically per `winai/settings.md` (`task_auto_run_tests`), and immediately read and execute the `winai-tests` skill scoped to `TASK-<NNN>`'s modified files and behavior (Mode 2/3).
-   - Otherwise (both `[ ]` or missing): call `ask_question` with:
-     - Question: `"TASK-<NNN>: <Very short 1-sentence detail of what was executed>. Coverage: <X% on changed files | N/M changed files tested>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-tests now?"`
-     - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
-       - When `Yes`: `"(Recommended) Yes — run /winai-tests now"`, `"No — skip tests for now"`
-       - When `No`: `"(Recommended) No — skip tests for now"`, `"Yes — run /winai-tests now"`
-     - If the user chooses **Yes**, immediately read and execute the `winai-tests` skill scoped to `TASK-<NNN>`'s modified files and behavior.
-6. **Step 4B — Task Review (`task_disable_run_review` / `task_auto_run_review` ONLY — after Step 4A completes or is skipped):** Read `winai/settings.md` (if present; do **not** read `auto_run_review` here—only the task-specific toggles apply):
-   - If `- [x] **task_disable_run_review**` is checked: skip `/winai-reviewer` silently without asking (takes precedence even if `task_auto_run_review` is also checked).
-   - Else if `- [x] **task_auto_run_review**` is checked: tell the user in one line that `/winai-reviewer` is starting automatically per `winai/settings.md` (`task_auto_run_review`), and immediately read and execute the `winai-reviewer` skill targeting `TASK-<NNN>`'s modified files (plus any test/fix files modified during Step 4A), writing findings to `winai/suggestions.md` without modifying code.
-   - Otherwise (both `[ ]` or missing): call `ask_question` with:
-     - Question: `"TASK-<NNN>: <Very short 1-sentence detail of what was executed>. WinAI Suggestion: <Yes | No> (<brief reason>). Run /winai-reviewer (Edge Case, Bug & Security) now?"`
-     - Options (put `(Recommended)` first on the option matching `WinAI Suggestion: Yes` or `No`):
-       - When `Yes`: `"(Recommended) Yes — run /winai-reviewer now"`, `"No — skip review for now"`
-       - When `No`: `"(Recommended) No — skip review for now"`, `"Yes — run /winai-reviewer now"`
-     - If the user chooses **Yes**, immediately read and execute the `winai-reviewer` skill targeting `TASK-<NNN>`'s modified files (plus any files changed during Step 4A), writing findings to `winai/suggestions.md` without modifying code.
-7. **Final Commit Reminder & Copyable Next Step:** Once Steps 4A and 4B are finished (or skipped), scan open `## [ ] TASK-` headers in `winai/tasks.md` (or fall back to the next `[ ]` phase in `winai/roadmap.md` / `/winai-status` if no open tasks remain) and end your final response with:
-   > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
-
-   Followed by a **Next Step** line and the exact next command in a fenced code block so the user can copy it with one click (e.g., `/winai-execute task TASK-<next>`, `/winai-execute phase <next>`, or `/winai-status`):
-   ```text
-   /winai-execute task TASK-<next>
-   ```
+5. **Fresh-Chat Checks, Commit Reminder & Copyable Commands (Do NOT chain `/winai-tests` or `/winai-reviewer` here):** Scan open `## [ ] TASK-` headers in `winai/tasks.md` (falling back to the next `[ ]` phase in `winai/roadmap.md` or `/winai-status` if no open tasks remain) and end your final response cleanly with:
+   1. **Recommended Fresh-Chat Checks:** A concise 1-line objective note for **Tests** (`Recommended` / `Optional`, including coverage ratio on changed files) and **Review** (`Recommended` / `Optional` with brief reason).
+   2. Commit reminder:
+      > **Reminder:** Review your changes (`git status` / `git diff`) and commit when ready.
+   3. Copyable fenced code blocks for the next fresh-chat commands:
+      ```text
+      /winai-tests task TASK-<NNN>
+      ```
+      ```text
+      /winai-reviewer task TASK-<NNN>
+      ```
+      ```text
+      /winai-execute task TASK-<next>
+      ```

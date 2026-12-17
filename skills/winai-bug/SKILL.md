@@ -7,9 +7,9 @@ description: >-
   Use when the user runs /winai-bug or asks to log or triage a bug in WinAI.
 ---
 
-# WinAI Bug (`/winai-bug`)
+# WinAI Bug (`/winai-bug [SUG-NNN | description]`)
 
-Inspect the codebase to diagnose a bug and record a structured, actionable entry in `winai/bugs.md` without modifying application code.
+Inspect the codebase to diagnose a reported bug—or promote a specific review finding via `/winai-bug SUG-NNN`—and record a structured, actionable entry in `winai/bugs.md` without modifying application code.
 
 ## Constraints
 
@@ -30,6 +30,7 @@ Inspect the codebase to diagnose a bug and record a structured, actionable entry
 
 ### 2. Investigate the Bug (Read-Only)
 
+- **Promoting a Suggestion (`/winai-bug SUG-NNN`):** If the user passes a `SUG-NNN` ID from `winai/suggestions.md`, do **not** bulk-read the whole `winai/suggestions.md` file—locate that single `SUG-NNN` entry via `grep` and read only the targeted line range around that finding, then verify the cited file/lines directly in the codebase (recording `Promoted from SUG-NNN` in the bug's Symptom or Root Cause Hypothesis).
 - Read `winai/context.md` if present for stack, folder structure, and verification commands.
 - Read `winai/memory.md` (if present) so root cause analysis, fix tasks, and verification strictly obey every applicable project memory rule (and note if the bug violates a rule in `winai/memory.md`).
 - Check `winai/ref-image/` for any screenshots referenced by the user (and inspect them directly with the file reader) to capture visual symptoms, error dialogs, or layout defects accurately.

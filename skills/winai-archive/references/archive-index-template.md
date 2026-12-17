@@ -8,6 +8,7 @@
 - **Highest Bug ID:** `BUG-000`
 - **Highest Task ID:** `TASK-000`
 - **Highest Backlog ID:** `backlog-000`
+- **Highest Suggestion ID:** `SUG-000`
 - **Last Archived:** `YYYY-MM-DD`
 
 ## Version 1 (`YYYY-MM-DD`)

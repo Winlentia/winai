@@ -15,3 +15,4 @@
   - [ ] `<Add/update regression test>`
 - **Verification:** `<Exact command(s) or check(s) to confirm the fix>`
 - **Resolution:** Pending
+<!-- Upon fix completion, /winai-execute replaces Pending with Root Cause, Fix Summary, Base Ref, Modified Files, Verification, and Checks: Tests [ ] · Review [ ]. -->

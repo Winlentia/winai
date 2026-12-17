@@ -41,12 +41,12 @@ Keep active `winai/` files lean as a project grows by archiving completed work i
 - Inspect `winai/archives/` (if it exists) and `winai/archives/INDEX.md` (if it exists) to determine the next version number:
   - If `winai/archives/` does not exist or has no `version<N>` folders yet → `next_version = version1`.
   - Otherwise, find the highest numeric `version<N>` folder → `next_version = version<N+1>`.
-- Capture existing `Highest Bug ID`, `Highest Task ID`, and `Highest Backlog ID` from `winai/archives/INDEX.md` (if present).
+- Capture existing `Highest Bug ID`, `Highest Task ID`, `Highest Backlog ID`, and `Highest Suggestion ID` from `winai/archives/INDEX.md` (if present).
 - Scan `winai/bugs.md` (if present), `winai/tasks.md` (if present), `winai/backlog.md` (if present), `winai/suggestions.md` (if present), and `winai/roadmap.md` (if present) to identify:
   - All closed `## [x] BUG-XXX:` entries (and compute `highest_bug_id` across `INDEX.md`, open `[ ]` bugs, and closed `[x]` bugs).
   - All completed `## [x] TASK-XXX:` entries (and compute `highest_task_id` across `INDEX.md`, open `[ ]` tasks, and completed `[x]` tasks).
   - All promoted `## [x] backlog-XXX:` entries (and compute `highest_backlog_id` across `INDEX.md`, open `[ ]` backlog items, and promoted `[x]` backlog items).
-  - All completed `- [x]` suggestion items (including their indented detail bullets) in `winai/suggestions.md`.
+  - All completed `- [x]` suggestion items (including their indented detail bullets) in `winai/suggestions.md`, and compute `highest_suggestion_id` across `INDEX.md`, the `Highest Suggestion ID:` header in `winai/suggestions.md`, and all `SUG-NNN` items.
   - All completed `- [x] **Phase XX:` entries in `winai/roadmap.md`.
 - If there are **0 closed bugs**, **0 completed tasks**, **0 promoted backlog items**, **0 completed suggestions**, and **0 completed phases** eligible to archive, report that everything is already clean and stop (do not create an empty `version<N>` folder).
 
@@ -86,12 +86,13 @@ If `winai/suggestions.md` contains one or more completed `- [x]` suggestion item
 3. Remove those moved `- [x]` items from `winai/suggestions.md`, keeping all unchecked `- [ ]` items intact:
    - If a `### ... Findings` subsection has zero remaining `- [ ]` items after moving its `- [x]` items, remove that now-empty subsection.
    - If an entire `## Review: ...` section has zero remaining `- [ ]` items after moving its `- [x]` items, remove that now-empty review section from `winai/suggestions.md`.
+   - **Refresh `## Index` & Keep `Highest Suggestion ID` Monotonic:** Update the top `## Index` table in `winai/suggestions.md`—removing rows for fully archived reviews and updating `Open / Total` counts (and remaining section counts/IDs) for reviews that still have open `[ ]` items—while keeping `> Highest Suggestion ID: SUG-<NNN>` monotonic (never decrement or reuse archived IDs).
    - Add or update the archive pointer near the top of `winai/suggestions.md`:
      ```markdown
-     > Archived suggestions: see [archives/INDEX.md](./archives/INDEX.md) · Latest: <next_version>
+     > Archived suggestions: see [archives/INDEX.md](./archives/INDEX.md) · Latest: <next_version> · Highest Suggestion ID: SUG-<NNN>
      ```
 
-Update `winai/archives/INDEX.md` (following [references/archive-index-template.md](./references/archive-index-template.md)) with `Latest Version`, `Highest Bug ID`, `Highest Task ID`, `Highest Backlog ID`, `Last Archived`, snapshot links for any files created in `<next_version>`, and any notable bug lessons for this `<next_version>`.
+Update `winai/archives/INDEX.md` (following [references/archive-index-template.md](./references/archive-index-template.md)) with `Latest Version`, `Highest Bug ID`, `Highest Task ID`, `Highest Backlog ID`, `Highest Suggestion ID`, `Last Archived`, snapshot links for any files created in `<next_version>`, and any notable bug lessons for this `<next_version>`.
 
 ### 3. Show Eligible Completed `[x]` Phases & Ask Confirmation
 
@@ -131,7 +132,7 @@ Once the user confirms which phases to archive:
      ```markdown
      > Archived versions: see [archives/INDEX.md](./archives/INDEX.md) · Latest: <next_version>
      ```
-5. Update `## Summary` in `winai/archives/INDEX.md` (`Latest Version: <next_version>`, `Highest Bug ID`, `Highest Task ID`, `Highest Backlog ID`, `Last Archived`).
+5. Update `## Summary` in `winai/archives/INDEX.md` (`Latest Version: <next_version>`, `Highest Bug ID`, `Highest Task ID`, `Highest Backlog ID`, `Highest Suggestion ID`, `Last Archived`).
 6. Leave `winai/ref-image/` untouched.
 
 ### 5. Report Summary
