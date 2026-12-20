@@ -35,9 +35,9 @@
 
 ## Models
 
-- **worker_model:** gemini-4-hydrogen-high
-- **verifier_model:** gemini-4-hydrogen-medium
-- **tester_model:** gemini-4-hydrogen-high
+- **worker_model:** Gemini Helium (High)
+- **verifier_model:** Gemini Helium (Medium)
+- **tester_model:** Gemini Helium (High)
 - **reviewer_model:** pro
 
 ## What Each Setting Controls
@@ -45,28 +45,28 @@
 - **max_workers** — maximum parallel authoring workers per swarm wave in `/winai-execute` and `/winai-tests` (unless a phase spans genuinely large independent subsystems and you raise this cap).
 - **swarm_workspace** — workspace isolation mode passed to `swarm` authoring workers in `/winai-execute` and `/winai-tests` (`share` or `inherit`).
 - **dedicated_verifier** — whether `/winai-execute` spawns a read-only `verifier` swarm worker (`auto`, `always`, or `never`).
-- **worker_model** — authoring swarm workers created by `/winai-execute` (defaults to `gemini-4-hydrogen-high` for strong implementation quality with balanced token usage).
-- **verifier_model** — the read-only swarm `verifier` created by `/winai-execute` when enabled by `dedicated_verifier` (defaults to `gemini-4-hydrogen-medium`).
-- **tester_model** — test-writing swarm workers created by `/winai-tests` (defaults to `gemini-4-hydrogen-high` for strong test quality with lower token burn).
-- **reviewer_model** — `edgecasefinder`, `bughunter`, and `security-checker` in `/winai-reviewer` (defaults to `pro`, running predefined locked read-only subagents instead of spawning a second swarm).
+- **worker_model** — authoring swarm workers created by `/winai-execute` (defaults to `Gemini Helium (High)` for strong implementation quality with balanced token usage).
+- **verifier_model** — the read-only swarm `verifier` created by `/winai-execute` when enabled by `dedicated_verifier` (defaults to `Gemini Helium (Medium)`).
+- **tester_model** — both the behind-the-chat `WinAI Tests` subagent launched by `/winai-execute` and test-writing swarm workers created by `/winai-tests` (defaults to `Gemini Helium (High)` for strong test quality with lower token burn).
+- **reviewer_model** — both the behind-the-chat `WinAI Reviewer` subagent launched by `/winai-execute` and the three read-only reviewers (`edgecasefinder`, `bughunter`, `security-checker`) in `/winai-reviewer` (defaults to `pro`; accepts tiers or display names like `Gemini Helium (High)` directly in `invoke_subagent`).
 
 ## Valid Models (Copy & Paste)
 
-> **Note:** Antigravity's available model catalog changes over time—some model IDs below may be deprecated, unused, or unavailable on your Antigravity version or plan. If any configured model is not found or cannot be used, WinAI automatically falls back to `inherit` (your current active model) without failing. You can check currently supported model IDs in Antigravity's model picker or via `swarm(action: "models")`.
+> **Note:** Antigravity's available model catalog changes over time—some model IDs below may be deprecated, unused, or unavailable on your Antigravity version or plan. Display names (such as `Gemini Helium (High)`) work natively in **both** `invoke_subagent` and `swarm`. If any configured model is not found or cannot be used, WinAI automatically falls back to `inherit` (your current active model) without failing. You can check currently supported model IDs in Antigravity's model picker or via `swarm(action: "models")`.
 
 ### Special / Tier Values
 
 - `inherit` — Use the current conversation's active model (works for all 4 model settings)
-- `pro` — Subagent Pro tier (`reviewer_model` only; runs predefined read-only subagents)
-- `flash` — Subagent Flash tier (`reviewer_model` only; runs predefined read-only subagents)
-- `flash_lite` — Subagent Flash Lite tier (`reviewer_model` only; runs predefined read-only subagents)
+- `pro` — Subagent Pro tier (`invoke_subagent` / `reviewer_model` / `tester_model` behind-the-chat subagents)
+- `flash` — Subagent Flash tier (`invoke_subagent` / `reviewer_model` / `tester_model` behind-the-chat subagents)
+- `flash_lite` — Subagent Flash Lite tier (`invoke_subagent` / `reviewer_model` / `tester_model` behind-the-chat subagents)
 
-### Gemini 4 Hydrogen
+### Gemini Helium
 
-- `gemini-4-hydrogen-xhigh` — Gemini 4 Hydrogen (XHigh)
-- `gemini-4-hydrogen-high` — Gemini 4 Hydrogen (High)
-- `gemini-4-hydrogen-medium` — Gemini 4 Hydrogen (Medium)
-- `gemini-4-hydrogen-low` — Gemini 4 Hydrogen (Low)
+- `Gemini Helium (XHigh)`
+- `Gemini Helium (High)`
+- `Gemini Helium (Medium)`
+- `Gemini Helium (Low)`
 
 ### Gemini 4 Neon
 

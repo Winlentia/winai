@@ -68,8 +68,8 @@ Whenever the unchecked tasks split into 2 or more non-overlapping file/directory
      - `max_workers`: default `3`
      - `swarm_workspace`: `share` | `inherit` (default `share`)
      - `dedicated_verifier`: `auto` | `always` | `never` (default `auto`)
-     - `worker_model`: default `gemini-4-hydrogen-high` (if `inherit`, leave `model` unset)
-     - `verifier_model`: default `gemini-4-hydrogen-medium` (if `inherit`, leave `model` unset)
+     - `worker_model`: default `Gemini Helium (High)` (if `inherit`, leave `model` unset)
+     - `verifier_model`: default `Gemini Helium (Medium)` (if `inherit`, leave `model` unset)
    - **Contract-First Pre-Spawn Inspection (No Double Full-File Reads):** Before calling `swarm(action: "add")`, inspect **only** cross-worker contract boundaries, public signatures/types/interfaces, shared schemas/stores/routers/barrel exports, symbol callers (`grep`), and targeted line ranges needed to define exact cross-worker interfaces and prevent signature mismatches. Do **not** read entire owned implementation files end-to-end in the main coordinator when a swarm worker will read and edit those exact files directly—each worker reads its own assigned files in 1 batched turn so `edit_file` matches exact verbatim text on disk without paying double full-file read cost.
    - Only run a tiny prerequisite step directly in your workspace if downstream workers literally cannot write code without a single shared contract/schema file. Do **not** absorb parallelizable work into a prerequisite step.
 2. **Start the Swarm with Fine-Tuned, Self-Contained Briefs (Right-Sized Parallelism):**
@@ -170,10 +170,11 @@ Then decide `run_tests` (`true`/`false`) and `run_review` (`true`/`false`):
 > **Hard Rule:** Never launch Stage 1 (`Tests`) and Stage 2 (`Review`) in parallel. Never run either inline in this parent conversation. Never create separate top-level sidebar conversations via `ConversationService`.
 
 - **Stage 1 — Tests (only if `run_tests` is `true`):**
+  - Resolve `tester_model` from `winai/settings.md` (default `Gemini Helium (High)`). Pass `Model: <tester_model>` to `invoke_subagent` using a tier (`inherit`, `pro`, `flash`, `flash_lite`) or exact display name accepted by `invoke_subagent` (e.g., `Gemini Helium (High)`, `Gemini Neon (High)`, `Gemini Carbon (Medium)`). If the configured value is a slug ID or unavailable/rejected by `invoke_subagent`, map it to its matching display name when known or fall back to `Model: "inherit"` and note it in one line.
   - Call `invoke_subagent`:
     - `TypeName`: `"self"`
     - `Role`: `"WinAI Tests (<TARGET>)"`
-    - `Model`: `"inherit"`
+    - `Model`: `<resolved tester_model>`
     - `Prompt`: Self-contained instruction telling the fresh `self` subagent:
       1. Read and execute the `winai-tests` skill (**Mode 2: Manifest-Scoped Tests**) for `<TARGET>`.
       2. Load `winai/context.md`, `winai/memory.md` (obey all active rules verbatim), `winai/settings.md` (use `tester_model`, `swarm_workspace`, `max_workers`), and ONLY `<TARGET>`'s Execution Manifest on disk.
@@ -182,10 +183,11 @@ Then decide `run_tests` (`true`/`false`) and `run_review` (`true`/`false`):
   - **Stop calling tools** and wait reactively for Stage 1 to finish before doing anything else.
 
 - **Stage 2 — Review (only if `run_review` is `true` — launch ONLY AFTER Stage 1 finishes or was not selected):**
+  - Resolve `reviewer_model` from `winai/settings.md` (default `pro`). Pass `Model: <reviewer_model>` to `invoke_subagent` using a tier (`pro`, `inherit`, `flash`, `flash_lite`) or exact display name accepted by `invoke_subagent` (e.g., `Gemini Helium (High)`, `Gemini Neon (High)`, `Gemini Carbon (Medium)`). If the configured value is a slug ID or unavailable/rejected by `invoke_subagent`, map it to its matching display name when known or fall back to `Model: "inherit"` and note it in one line.
   - Call `invoke_subagent`:
     - `TypeName`: `"self"`
     - `Role`: `"WinAI Reviewer (<TARGET>)"`
-    - `Model`: `"inherit"`
+    - `Model`: `<resolved reviewer_model>`
     - `Prompt`: Self-contained instruction telling the fresh `self` subagent:
       1. Read and execute the `winai-reviewer` skill scoped strictly to `<TARGET>` using its **current** Execution Manifest on disk (`Base Ref` + `Modified Files`, which already includes any test files and small bug fixes added in Stage 1).
       2. Load `winai/context.md`, `winai/memory.md` (obey all active rules verbatim), `winai/settings.md` (`reviewer_model`), and applicable `winai/design/` files for UI scope.

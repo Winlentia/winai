@@ -78,11 +78,11 @@ Subagents and swarm workers start with zero conversation history and may run on 
 
 **Step 2C — Launch all three in parallel in the same turn, choosing the route by `reviewer_model`:**
 
-- **Route 1 — Tier value (`pro` [default], `inherit`, `flash`, or `flash_lite`):** call `invoke_subagent` **three times in parallel in the same turn** using the predefined plugin agents (they ship read-only with a locked tool allowlist), passing `Model: <reviewer_model>` and the full 6-section context package from Step 2B in `Prompt` (with unrelated test files omitted from `security-checker`'s prompt):
+- **Route 1 — Tier value (`pro` [default], `inherit`, `flash`, or `flash_lite`) OR any display model name supported by `invoke_subagent`'s `Model` enum (for example `Gemini Helium (High)`, `Gemini Neon (High)`, `Gemini Carbon (Medium)`):** call `invoke_subagent` **three times in parallel in the same turn** using the predefined plugin agents (they ship read-only with a locked tool allowlist), passing `Model: <reviewer_model>` and the full 6-section context package from Step 2B in `Prompt` (with unrelated test files omitted from `security-checker`'s prompt):
   - `invoke_subagent(TypeName: "edgecasefinder", Role: "Edge Case Finder", Model: <reviewer_model>, Prompt: "<Full 6-section context package from Step 2B>")`
   - `invoke_subagent(TypeName: "bughunter", Role: "Bug Hunter", Model: <reviewer_model>, Prompt: "<Full 6-section context package from Step 2B>")`
   - `invoke_subagent(TypeName: "security-checker", Role: "Security Checker", Model: <reviewer_model>, Prompt: "<Full 6-section context package from Step 2B (production/runtime/config files; unrelated test files excluded)>")`
-- **Route 2 — Exact model ID (for example `gemini-4-hydrogen-high` or `claude-sonnet-5-5-high`):** `invoke_subagent` and agent files only accept tiers, so exact IDs run through Antigravity `swarm`. This is the only way to pin an exact model.
+- **Route 2 — Other exact model ID not accepted by `invoke_subagent`'s `Model` enum (for example `claude-sonnet-5-5-high` or `gpt-oss-120b-medium`):** run through Antigravity `swarm` to pin that exact model.
   1. `swarm(action: "title", title: "WinAI Review: <Scope>")`.
   2. In parallel in the same turn, call `swarm(action: "add", name: "edgecasefinder" | "bughunter" | "security-checker", model: <reviewer_model>, workspace: "inherit", brief: "...")`.
   3. Each `brief` MUST include the full role instructions from the matching file in the plugin's `agents/` folder (`agents/<name>.md` body) **plus** the complete 6-section context package from Step 2B.
