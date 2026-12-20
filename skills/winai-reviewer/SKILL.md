@@ -47,7 +47,7 @@ Route cleanly based on how `/winai-reviewer` was called:
 Also read `winai/context.md` (if present), `winai/memory.md` (if present), and, when UI files are in scope, `winai/design/DesignSystem.md` plus whichever theme style guide(s) apply (`winai/design/StyleGuideWhiteTheme.md`, `winai/design/StyleGuideDarkTheme.md`, or **both** if the app supports both themes) and any matching page design assets in `winai/design/pages/` (including subfolders) so all three subagents receive concise project conventions, mandatory project memory rules, and design/theme/page rules.
 
 **Pre-Launch Diff Extraction & Production/Test Split (Single `git diff` Inspection):**
-Before launching the three subagents, run a single `git diff` inspection over the scoped files (setting `NotificationTimeoutSeconds: <max_task_timeout_seconds>` from `winai/settings.md`, default `180`, on any `run_command` call and killing via `manage_task(status)` → `manage_task(kill)` if it ever hangs):
+Before launching the three subagents, run a single `git diff` inspection over the scoped files (setting `NotificationTimeoutSeconds: <max_task_timeout_seconds>` from `winai/settings.md`, default `360`, on any `run_command` call and killing via `manage_task(status)` → `manage_task(kill)` if it ever hangs):
 - **For manifest-scoped targets (`phase <N>`, `bug <ID>`, `task <ID>`):** resolve the exact diff using `git diff <Base Ref> -- <Modified Files...>` PLUS `git ls-files --others --exclude-standard -- <Modified Files...>` (so it works identically whether the user committed before or after review, and never leaks uncommitted files from earlier phases). If `<Base Ref>` is missing, `None`, or invalid (e.g., non-git repo, squashed history, or legacy entry), fall back cleanly to `git diff HEAD -- <Modified Files...>` or direct file inspection of `<Modified Files...>`.
 - **For working-tree calls (no arguments) or explicit paths:** use `git diff -U0` / `git diff --cached -U0` and `git status --short` for newly added untracked files.
 From that single inspection:
@@ -62,7 +62,7 @@ From that single inspection:
 ### 2. Read Settings, Then Launch `edgecasefinder`, `bughunter`, and `security-checker` in Parallel
 
 **Step 2A — Resolve the reviewer model & timeout:**
-Read `winai/settings.md` (if present) and take `reviewer_model` (default `pro`) and `max_task_timeout` (default `3m` = `180s`; parse `<N>m` / `<N>s` / `1m30s` / bare positive seconds), stripping any trailing `—` description.
+Read `winai/settings.md` (if present) and take `reviewer_model` (default `pro`) and `max_task_timeout` (default `6m` = `360s`; parse `<N>m` / `<N>s` / `1m30s` / bare positive seconds), stripping any trailing `—` description.
 
 **Step 2B — Build the Fine-Tuned, Self-Contained Reviewer Context Package (Required for BOTH Routes):**
 Subagents and swarm workers start with zero conversation history and may run on smaller/faster models (`flash`, `flash_lite`, etc.). Never pass vague pointers like `"check phase-02.md"` or `"follow DesignSystem.md"`—include all 6 sections concretely in every prompt/brief (tailoring Section 2 for `security-checker` by excluding unrelated test files by default):
