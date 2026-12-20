@@ -7,12 +7,13 @@ description: >-
   scoped from its Execution Manifest (Base Ref + Modified Files), or explicit paths without
   modifying any application code, writing monotonic SUG-NNN findings + a compact top Index to
   winai/suggestions.md and marking Review [x].
-  Use when the user runs /winai-reviewer in a fresh chat or asks for an independent code review.
+  Use when the user runs /winai-reviewer directly, when /winai-execute launches a behind-the-chat
+  self subagent after Tests (or directly when Tests is skipped), or when an independent code review is requested.
 ---
 
 # WinAI Reviewer (`/winai-reviewer [phase <N> | bug <ID> | task <ID> | paths]`)
 
-Invoked directly by the user (ideally in a fresh chat to avoid replaying execution context) with no arguments, a specific phase, a bug ID, a task ID, or explicit file paths. Audits the scoped code with three parallel, read-only subagents—**`edgecasefinder`**, **`bughunter`**, and **`security-checker`**—writes monotonic `SUG-NNN` findings and a compact top `## Index` row to `winai/suggestions.md`, and marks `Review [x]` on the target's Execution Manifest without modifying any application code.
+Invoked either directly by the user (with no arguments, a specific phase, a bug ID, a task ID, or explicit file paths) or automatically behind the current chat as a fresh `self` subagent from `/winai-execute` (strictly after Stage 1 `/winai-tests` finishes when both run). Audits the scoped code with three parallel, read-only subagents—**`edgecasefinder`**, **`bughunter`**, and **`security-checker`**—writes monotonic `SUG-NNN` findings and a compact top `## Index` row to `winai/suggestions.md`, and marks `Review [x]` on the target's Execution Manifest without modifying any application code.
 
 ## Constraints
 
@@ -20,7 +21,8 @@ Invoked directly by the user (ideally in a fresh chat to avoid replaying executi
 - **Mandatory Parallel Subagents:** Always run **`edgecasefinder`**, **`bughunter`**, and **`security-checker`** as **three separate read-only subagents launched in parallel in the same turn**. Never run them sequentially and never collapse them into a single inline review pass.
 - **Evidence-Based Findings Only:** Every suggestion recorded in `winai/suggestions.md` must cite exact file paths and line numbers verified from the actual codebase. Filter out speculative noise or style nitpicks.
 - **Lean Context Reading & Diff-First Scope:** Respect Master-Detail Split and Lean State Reading—load `winai/context.md`, `winai/memory.md` (when present), `winai/design/DesignSystem.md` plus applicable theme style guide(s) (`winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md` when present) and any matching `winai/design/pages/` assets for UI pages in scope, and only the target phase/bug/task spec or changed files in scope. Pre-compute exact changed line ranges via a single `git diff` inspection, separate production/runtime/config files from test files (excluding unrelated test files from `security-checker` by default), and **never read the full `winai/suggestions.md` file into context**—read only its top header + `## Index` table (first 50–80 lines), update the index via `edit_file`, and append the new review section to the bottom via `write_file(Append: true)`.
-- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the orchestrator nor in the three reviewer subagents)—only append new entries when `hold-log` is `[x]` so historical logs never confuse code review.
+- **Behind-the-Chat Subagent Invocation Mode:** When invoked as a fresh `self` subagent from `/winai-execute`, operate completely non-interactively (never call `ask_question`), skip appending to `winai/logs/` (the parent `/winai-execute` writes one consolidated daily log entry), write `winai/suggestions.md` + mark `Review [x]` on disk, and return a **full structured summary** (finding counts by agent & severity, `SUG-NNN` range, top 1–3 highest-priority items, and link to `winai/suggestions.md`) to the parent regardless of `summarize_output`.
+- **Write-Only Daily Logs (`winai/logs/`):** Never read, grep, search, or load files under `winai/logs/` into context (neither in the orchestrator nor in the three reviewer subagents)—only append new entries when `hold-log` is `[x]` and invoked standalone so historical logs never confuse code review.
 - **Objective Technical Peer (No Sycophancy):** Avoid sycophancy and filler validation phrases (e.g., `"you're completely right"`, `"great idea"`). If the user's ideas, requirements, or assumptions have flaws, gaps, or better alternatives, critique them directly and objectively.
 
 ## Procedure
@@ -55,12 +57,12 @@ From that single inspection:
    - **Larger diff (`> 400` changed lines or `> 15 KB`):** keep prompts lean by providing the exact changed line ranges plus a concise per-file hunk summary (do not dump a massive raw diff into every subagent prompt).
 3. **Separate Production vs. Test Files:** Split the scoped files into two lists:
    - **Production / Runtime / Config files** — primary audit scope for all three reviewers.
-   - **Test files** — pass only as optional secondary context to `bughunter` and `edgecasefinder`; **exclude test files from `security-checker` by default** unless a test file touches security fixtures, entitlements, sandbox settings, or auth config.
+   - **Test files** — pass changed/added test file diffs and line ranges explicitly to `bughunter` and `edgecasefinder` so they also catch test bugs, brittle mocks, false-positive assertions, or missing boundary/edge-case coverage (especially for tests just added in Stage 1); **exclude unrelated test files from `security-checker` by default** unless a test file touches security fixtures, entitlements, sandbox settings, or auth config.
 
 ### 2. Read Settings, Then Launch `edgecasefinder`, `bughunter`, and `security-checker` in Parallel
 
 **Step 2A — Resolve the reviewer model:**
-Read `winai/settings.md` (if present) and take `reviewer_model` (stripping any trailing `—` description; ignore any legacy post-execute auto-run checkboxes silently). If the file or key is missing, use the default `pro`.
+Read `winai/settings.md` (if present) and take `reviewer_model` (stripping any trailing `—` description). If the file or key is missing, use the default `pro`.
 
 **Step 2B — Build the Fine-Tuned, Self-Contained Reviewer Context Package (Required for BOTH Routes):**
 Subagents and swarm workers start with zero conversation history and may run on smaller/faster models (`flash`, `flash_lite`, etc.). Never pass vague pointers like `"check phase-02.md"` or `"follow DesignSystem.md"`—include all 6 sections concretely in every prompt/brief (tailoring Section 2 for `security-checker` by excluding unrelated test files by default):
@@ -68,7 +70,7 @@ Subagents and swarm workers start with zero conversation history and may run on 
 2. **`## 2. Scoped Files, Changed Line Ranges & Diff`** —
    - **Production / Runtime / Config Files:** Exact workspace-relative paths with exact changed line ranges (e.g., `path/to/File.swift: L17-L139, L190-L207`) and explicit `(new file)` tags for newly added files.
    - **Diff Payload:** Inline the unified diff directly when compact (`<= 400` changed lines and `<= 15 KB`); for larger diffs, include `git diff --stat`, exact changed line ranges, and a concise per-file hunk summary.
-   - **Test Files (Optional Context — `bughunter` & `edgecasefinder` only):** List scoped test files separately as optional secondary context; omit unrelated test files from `security-checker`'s prompt by default unless they touch security fixtures, entitlements, sandbox settings, or auth config.
+   - **Test Files (`bughunter` & `edgecasefinder` only):** List scoped/modified test files and their changed line ranges so `bughunter` and `edgecasefinder` also inspect newly added or updated tests for logic bugs, brittle mocks, false-positive assertions, or missing edge-case coverage; omit unrelated test files from `security-checker`'s prompt by default unless they touch security fixtures, entitlements, sandbox settings, or auth config.
 3. **`## 3. Verbatim Spec & Acceptance Criteria`** — Paste relevant Technical Specification, invariants, and acceptance criteria from the target phase/bug/task (when applicable).
 4. **`## 4. Verbatim Project Memory Rules`** — Paste all active rules from `winai/memory.md` (if present) so the reviewer flags any violation.
 5. **`## 5. Conventions & Design/Theme Rules`** — Relevant stack/conventions from `winai/context.md`, plus exact applicable tokens/rules from `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md` / `winai/design/StyleGuideDarkTheme.md`, and matching `winai/design/pages/` paths + visual notes when UI files are in scope.
@@ -116,4 +118,4 @@ Present a concise summary to the user with:
 - A clickable link to `winai/suggestions.md`.
 - Finding counts for **Security Checker**, **Bug Hunter**, and **Edge Case Finder** broken down by severity (`Critical / High / Medium / Low`), assigned `SUG-NNN` ID range, plus the top 1–3 highest-priority items if any exist.
 - Clear next steps: remind the user that no application code was changed, and they can promote any confirmed finding into `winai/bugs.md` with `/winai-bug SUG-NNN` or ask to fix selected suggestions.
-- **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+- **Daily Log (`hold-log` — Write-Only):** When invoked standalone (skip when invoked as a behind-the-chat `self` subagent from `/winai-execute`, where the parent logs once), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

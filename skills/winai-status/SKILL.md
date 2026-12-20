@@ -37,9 +37,10 @@ Compare the workspace's `winai/` directory against the latest WinAI plugin templ
 
 1. **`winai/settings.md` (compare with [settings-template.md](../winai-init/references/settings-template.md)):**
    - If `winai/settings.md` is missing: create it from `settings-template.md`.
-   - If it exists, preserve all existing user values and model choices (and preserve any legacy lines cleanly—do **not** add removed `auto_run_*` or `task_*_run_*` keys to `winai/settings.md`), and add only what is missing from `settings-template.md`:
+   - If it exists, preserve all existing user values and model choices, and add only what is missing from `settings-template.md`:
      - Missing `## Output` section or `- [ ] **summarize_output**` toggle → add it (unchecked `- [ ]` by default).
      - Missing `## Logging` section or `- [x] **hold-log**` toggle → add it (checked `- [x]` by default, never overwriting an existing user choice).
+     - Missing `## Post-Execute Automation` section or missing toggles (`auto_run_tests`, `auto_run_review`) or missing `### Task Execution` toggles (`task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`) → add only the missing section/toggles unchecked (`- [ ]`) with their descriptions from `settings-template.md` (never overwrite existing user choices).
      - Missing `## Execution & Token Efficiency` section or missing keys (`max_workers`, `swarm_workspace`, `dedicated_verifier`) → add the missing section/keys with their inline descriptions and defaults from `settings-template.md` (never overwrite existing user values).
      - Missing model keys (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) or missing key descriptions under `## What Each Setting Controls` → add only the missing key(s)/descriptions with template defaults (never alter existing model values).
      - Missing or outdated `## Valid Models (Copy & Paste)` list → add/append any missing model IDs from `settings-template.md`.
@@ -88,7 +89,7 @@ Gather the following read-only snapshots from `winai/` and a quick workspace che
    - In `winai/tasks.md` (if present): count open (`## [ ] TASK-`) vs. completed (`## [x] TASK-`) tasks. For open tasks only, extract ID, title, target files (brief), and remaining `[ ]` subtasks count. Also cheaply scan `## [x] TASK-` entries for pending `Tests [ ]` or `Review [ ]` check lines (without reading full completed bodies).
    - In `winai/backlog.md` (if present): count open (`## [ ] backlog-`) vs. promoted (`## [x] backlog-`) ideas. For open backlog items only, extract ID and title (keep it brief—these are non-operational ideas waiting for `/winai-spec backlog-<id>`).
 4. **Settings, Project Memory, Design System, Suggestions & Reference Images:**
-   - Report `summarize_output`, `hold-log` (and optionally count daily log filenames in `winai/logs/` if present, without ever reading any log file contents), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md` (ignore any legacy `auto_run_*` / `task_*_run_*` checkboxes silently).
+   - Report `summarize_output`, `hold-log` (and optionally count daily log filenames in `winai/logs/` if present, without ever reading any log file contents), post-execute automation toggles (`auto_run_tests`, `auto_run_review`, and task-only `task_auto_run_tests`, `task_auto_run_review`, `task_disable_run_tests`, `task_disable_run_review`), execution settings (`max_workers`, `swarm_workspace`, `dedicated_verifier`), and model settings (`worker_model`, `verifier_model`, `tester_model`, `reviewer_model`) from `winai/settings.md`.
    - Read `winai/memory.md` (if present) and report whether active project rules are configured (e.g., count of active rules, or template-only/empty).
    - **Token-Optimization Hint (Optional):** Note briefly if all models in `winai/settings.md` are still pinned to `xhigh` (suggesting `gemini-4-hydrogen-high` / `gemini-4-hydrogen-medium` / `pro` defaults to cut token burn).
    - Check whether `winai/design/DesignSystem.md`, `winai/design/StyleGuideWhiteTheme.md`, and `winai/design/StyleGuideDarkTheme.md` have documented rules or are still blank/template-only (noting which theme style guides are populated).
@@ -126,7 +127,7 @@ Present a clear, scannable Markdown report with clickable file links (respecting
      - Open `Critical` / `High` bug → `/winai-execute bug BUG-XXX`
      - Open lightweight task in `winai/tasks.md` → `/winai-execute task TASK-XXX`
      - In-progress or next pending phase → `/winai-execute phase <N>`
-     - Completed `[x]` phases, bugs, or tasks with pending `Tests [ ]` or `Review [ ]` → surface them explicitly with exact copyable fresh-chat commands (e.g., `/winai-tests phase <NN>`, `/winai-reviewer phase <NN>`, `/winai-tests bug BUG-<NNN>`, `/winai-reviewer bug BUG-<NNN>`, `/winai-tests task TASK-<NNN>`, `/winai-reviewer task TASK-<NNN>`)
+     - Completed `[x]` phases, bugs, or tasks with pending `Tests [ ]` or `Review [ ]` → surface them explicitly with exact copyable commands (e.g., `/winai-tests phase <NN>`, `/winai-reviewer phase <NN>`, `/winai-tests bug BUG-<NNN>`, `/winai-reviewer bug BUG-<NNN>`, `/winai-tests task TASK-<NNN>`, `/winai-reviewer task TASK-<NNN>`)
      - Missing test runner (`Not configured`) or untested legacy phases → `/winai-tests`
      - Unchecked items in `winai/suggestions.md` → promote confirmed findings via `/winai-bug SUG-NNN` or address selected suggestions
      - Accumulated completed phases (`>= 8` `[x]` phases in `winai/roadmap.md`), closed bugs (`>= 10` `[x]` bugs in `winai/bugs.md`), completed tasks (`>= 10` `[x]` tasks in `winai/tasks.md`), or completed suggestions (`>= 10` `[x]` items in `winai/suggestions.md`) → `/winai-archive` to keep active context lean while preserving history

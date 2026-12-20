@@ -6,7 +6,8 @@ description: >-
   /winai-tests phase <X> | bug <ID> | task <ID> (manifest-scoped tests for an executed phase, bug,
   or task, updating its Modified Files and Tests [x] check status), or
   /winai-tests <specified> (write & run user-specified test scenarios).
-  Use when the user runs /winai-tests in a fresh chat or requests automated test coverage.
+  Use when the user runs /winai-tests directly, when /winai-execute launches a behind-the-chat
+  self subagent for manifest-scoped tests, or when automated test coverage is requested.
 ---
 
 # WinAI Tests (`/winai-tests [phase <X> | bug <ID> | task <ID> | <specified>]`)
@@ -15,7 +16,8 @@ Audit test coverage or write and verify automated tests using a token-efficient 
 
 ## Constraints
 
-- **Explicit Swarm Authorization & Settings:** This skill **explicitly instructs you to call Antigravity's `swarm` tool** whenever writing 2+ independent test streams in parallel. Read `tester_model` (default: `gemini-4-hydrogen-high`; if `inherit`, leave `model` unset; if the configured model is not found, deprecated, unavailable, or out of quota in Antigravity, automatically fall back to `inherit` and note it in one line), `swarm_workspace` (`share` | `inherit`, default: `share`), and `max_workers` (default: `3`) from `winai/settings.md` (stripping any trailing `—` description; ignore any legacy post-execute auto-run checkboxes silently).
+- **Explicit Swarm Authorization & Settings:** This skill **explicitly instructs you to call Antigravity's `swarm` tool** whenever writing 2+ independent test streams in parallel. Read `tester_model` (default: `gemini-4-hydrogen-high`; if `inherit`, leave `model` unset; if the configured model is not found, deprecated, unavailable, or out of quota in Antigravity, automatically fall back to `inherit` and note it in one line), `swarm_workspace` (`share` | `inherit`, default: `share`), and `max_workers` (default: `3`) from `winai/settings.md` (stripping any trailing `—` description).
+- **Behind-the-Chat Subagent Invocation Mode:** When invoked as a fresh `self` subagent from `/winai-execute` (Mode 2), operate completely non-interactively (never call `ask_question`), skip appending to `winai/logs/` (the parent `/winai-execute` writes one consolidated daily log entry), update `Modified Files` and `Tests [x]` on disk, and return a **full structured report** (test files created/updated, test command & pass/fail counts, any small app fixes applied or `BUG-NNN` logged, and runnability status) to the parent regardless of `summarize_output`.
 - **Default Test Layers (Fast & Token-Efficient):** Target **Unit + Integration/API tests** by default. Only write E2E/browser tests if an E2E runner (such as Playwright or Cypress) is already configured in the project or the user explicitly requests them.
 - **Token-Efficient Write-Then-Run Loop:** Group related or small test files into `2` to `max_workers` cohesive streams rather than spawning 1 worker per small test file. Never run the test runner or invoke compilers/interpreters (`swift -e`, `node`, `python`, `xcodebuild`, `swift test`, etc.) inside `share` worktrees (where gitignored local dependency/cache folders like `node_modules/`, `.venv/`, `vendor/`, `target/`, `.gradle/`, `DerivedData/`, or `bin/`/`obj/` are absent) or after every individual assertion—write all planned test files first, land them if `share` was used, run the test suite **once** in the main workspace, batch-diagnose failures, fix them in tight iterations (max 2–3 fix cycles), and re-run until green.
 - **Handling Test Failures & App Bugs:**
@@ -136,4 +138,4 @@ If the project lacks a test runner or shared test harness (e.g., `pytest`/`conft
    - Exact test command run and pass/fail counts.
    - Any small app fixes applied or larger bugs logged to `winai/bugs.md`.
    - Confirmation that the project builds/runs cleanly.
-4. **Daily Log (`hold-log` — Write-Only):** If `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+4. **Daily Log (`hold-log` — Write-Only):** When invoked standalone (skip when invoked as a behind-the-chat `self` subagent from `/winai-execute`, where the parent logs once), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
