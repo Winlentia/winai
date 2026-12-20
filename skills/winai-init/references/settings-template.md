@@ -32,6 +32,7 @@
 - **max_workers:** 3 — Soft cap on parallel authoring workers per wave (groups small or coupled files into 2–3 cohesive workstreams instead of spawning 1 worker per small file).
 - **swarm_workspace:** share — Options: `share` | `inherit`. `share` = write-first in isolated git worktrees (workers never install packages, symlink local dependency/cache folders, or run full build/test suites; coordinator lands files and verifies once in the main workspace). `inherit` = workers edit strictly non-overlapping files directly in the main workspace using existing local toolchains/dependencies with zero copy or landing overhead.
 - **dedicated_verifier:** auto — Options: `auto` | `always` | `never`. `auto` = spawn a dedicated `verifier` worker only when 4+ authoring workers exist (for 2–3 workers, the coordinator runs the Verification Gate once directly); `always` = always spawn `verifier` on multi-worker swarms; `never` = coordinator always verifies directly. Whenever spawned, `verifier` is the sole runner of the Verification Gate (no duplicate coordinator run).
+- **max_task_timeout:** 3m — Maximum duration per shell command (`run_command` — tests, builds, typechecks, lints, smoke checks) and stall-watchdog interval for background subagents/swarm workers (formats: `3m`, `180s`, `5m`, `1m30s`, or bare positive integer in seconds; default `3m` = `180s`). Timed-out shell commands are inspected via `manage_task(status)`, killed via `manage_task(kill)`, and allowed at most 1 smart retry only if a concrete hang cause (such as watch mode) is fixed; stalled background subagents/workers are detected and terminated via a bounded `schedule` watchdog.
 
 ## Models
 
@@ -45,6 +46,7 @@
 - **max_workers** — maximum parallel authoring workers per swarm wave in `/winai-execute` and `/winai-tests` (unless a phase spans genuinely large independent subsystems and you raise this cap).
 - **swarm_workspace** — workspace isolation mode passed to `swarm` authoring workers in `/winai-execute` and `/winai-tests` (`share` or `inherit`).
 - **dedicated_verifier** — whether `/winai-execute` spawns a read-only `verifier` swarm worker (`auto`, `always`, or `never`).
+- **max_task_timeout** — hard timeout per shell command (`NotificationTimeoutSeconds` + `manage_task(kill)`) and stall-watchdog interval for background subagents/swarm workers across `/winai-execute`, `/winai-tests`, `/winai-reviewer`, and any WinAI verification/command execution (default `3m` = `180s`).
 - **worker_model** — authoring swarm workers created by `/winai-execute` (defaults to `Gemini Helium (High)` for strong implementation quality with balanced token usage).
 - **verifier_model** — the read-only swarm `verifier` created by `/winai-execute` when enabled by `dedicated_verifier` (defaults to `Gemini Helium (Medium)`).
 - **tester_model** — both the behind-the-chat `WinAI Tests` subagent launched by `/winai-execute` and test-writing swarm workers created by `/winai-tests` (defaults to `Gemini Helium (High)` for strong test quality with lower token burn).

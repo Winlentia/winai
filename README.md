@@ -68,7 +68,7 @@ winai/
 ├── backlog.md                # Non-operational future app ideas (backlog-001, backlog-002...) for later /winai-spec
 ├── tasks.md                  # Lightweight features & UI edits tracker (TASK-001, TASK-002...)
 ├── bugs.md                   # Bug tracker with monotonic IDs (BUG-001, BUG-002...)
-├── settings.md               # Toggles (summarize_output, hold-log, post-execute & task-only), execution/token-efficiency & models
+├── settings.md               # Toggles (summarize_output, hold-log, post-execute & task-only), execution/timeout controls (max_task_timeout) & models
 ├── suggestions.md            # Read-only security, bug hunter & edge case findings from /winai-reviewer
 ├── logs/
 │   └── YYYY-MM-DD/
