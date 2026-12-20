@@ -67,13 +67,17 @@ Inspect the user's invocation and load `winai/context.md`, `winai/memory.md`, an
    - **`bug <ID>`** (e.g., `bug BUG-001` or `bug 1`): Normalize `<ID>` to `BUG-NNN` and read **only** that `BUG-NNN` entry in `winai/bugs.md`.
    - **`task <ID>`** (e.g., `task TASK-001` or `task 1`): Normalize `<ID>` to `TASK-NNN` and read **only** that `TASK-NNN` entry in `winai/tasks.md`.
 2. **Read Execution Manifest (Do NOT rely on dirty `git status`):** Extract `Modified Files` and `Base Ref` from the target item's `## Execution Manifest` (phase), `Resolution:` block in `winai/bugs.md` (bug), or `Outcome:` block in `winai/tasks.md` (task). Only fall back to the phase's `Files to Create / Modify`, bug's `Affected Files`, or task's `Target Files` if an older legacy entry predates `Execution Manifest`.
-3. Check what tests already exist for those files so you don't duplicate coverage. If the target already completed a dedicated test subtask that added or updated passing tests covering all changed files (and the user did not explicitly request deeper edge-case scenarios), report the existing passing coverage concisely and avoid launching a redundant second swarm wave unless genuine untested gaps remain.
+3. Check what tests already exist for those files so you don't duplicate coverage. If the target already completed a dedicated test subtask that added or updated passing tests covering all changed files (and the user did not explicitly request deeper edge-case scenarios), avoid launching a redundant second swarm wave unless genuine untested gaps remain—verify those tests pass (if not already verified), **and still execute Step 5 below to mark `Tests [x]` on disk** before reporting coverage.
 4. Plan any missing **Unit + Integration/API** tests covering the target's core behavior, validation rules, error paths, and edge cases (plus E2E only if already configured or explicitly requested), and run **Step 2: Token-Efficient Swarm Write-Then-Run Loop** below.
-5. **Update Manifest & Mark `Tests [x]` (After All Tests & Runnability Checks Pass):**
+5. **Mandatory Completion Gate — Update Manifest & Mark `Tests [x]` (After All Tests & Runnability Checks Pass, Including When Existing Tests Already Covered Everything):**
    - Append any newly created or modified test or fix files to the target item's `Modified Files` list (avoiding duplicates) in `## Execution Manifest` (phase), `Resolution:` (bug), or `Outcome:` (task).
-   - **Phase (`phase <X>`):** Mark `- [x] **Tests**` under `## Execution Manifest` → `Post-Execute Checks` in `winai/phases/phase-<XX>-*.md`, and update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` on that phase entry in `winai/roadmap.md`. If Phase `<X>` itself is a dedicated test phase in `winai/roadmap.md`, also mark its subtasks `[x]`, set `Status: Completed`, and mark Phase `<X>` `[x]` in `winai/roadmap.md`.
+   - **Phase (`phase <X>`):** You MUST update **both** files:
+     1. Mark `- [x] **Tests**` under `## Execution Manifest` → `Post-Execute Checks` in `winai/phases/phase-<XX>-*.md`.
+     2. Update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` on that phase entry in `winai/roadmap.md` (preserving the current `Review [...]` state).
+     3. If Phase `<X>` itself is a dedicated test phase in `winai/roadmap.md`, also mark its subtasks `[x]`, set `Status: Completed`, and mark Phase `<X>` `[x]` in `winai/roadmap.md`.
    - **Bug (`bug BUG-<NNN>`):** Update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` inside the target `BUG-NNN` `Resolution:` block in `winai/bugs.md`.
    - **Task (`task TASK-<NNN>`):** Update `- **Checks:** Tests [ ] · Review [...]` → `- **Checks:** Tests [x] · Review [...]` inside the target `TASK-NNN` `Outcome:` block in `winai/tasks.md`.
+   - Include `Checks Updated: <exact file path(s) updated>` in your final summary/report to confirm the checkbox write succeeded.
 
 ---
 
@@ -133,9 +137,10 @@ If the project lacks a test runner or shared test harness (e.g., `pytest`/`conft
 
 1. Verify the project still builds/typechecks/runs cleanly (run `Build`, `Typecheck`, and `Lint` commands from `winai/context.md`, or a quick compile/boot smoke check).
 2. If you added a new test runner or test command, update `## Verification Commands` in `winai/context.md`.
-3. Summarize:
+3. **Manifest & `Tests [x]` Sync (Mandatory for Mode 2):** Execute **Mode 2 Step 5** now before summarizing—append any new/updated test or fix files to `Modified Files`, and mark `Tests [x]` in **both** `winai/phases/phase-<XX>-*.md` AND `winai/roadmap.md` (for phases), or in `winai/bugs.md` (for bugs), or in `winai/tasks.md` (for tasks).
+4. Summarize:
    - Test files created/updated (with clickable links).
    - Exact test command run and pass/fail counts.
    - Any small app fixes applied or larger bugs logged to `winai/bugs.md`.
-   - Confirmation that the project builds/runs cleanly.
-4. **Daily Log (`hold-log` — Write-Only):** When invoked standalone (skip when invoked as a behind-the-chat `self` subagent from `/winai-execute`, where the parent logs once), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.
+   - Confirmation that the project builds/runs cleanly and `Checks Updated: <exact file path(s) updated>`.
+5. **Daily Log (`hold-log` — Write-Only):** When invoked standalone (skip when invoked as a behind-the-chat `self` subagent from `/winai-execute`, where the parent logs once), if `winai/` is initialized and `- [x] **hold-log**` is checked in `winai/settings.md` (default `[x]`), append this turn's entry directly without reading existing log entries (`YYYY-MM-DD HH:MM`, full verbatim request, any attached images saved to `winai/logs/YYYY-MM-DD/images/{HH.MM.SS}.jpg`, key commands, and 1–3 sentence response summary) to `winai/logs/YYYY-MM-DD/YYYY-MM-DD.md` per `rules/AGENTS.md`.

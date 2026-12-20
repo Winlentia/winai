@@ -107,10 +107,13 @@ Once `edgecasefinder`, `bughunter`, and `security-checker` have all returned the
      1. Use `edit_file` on the top header + `## Index` block (already loaded from lines 1–80) to update `> Highest Suggestion ID: SUG-<max>` and append the new summary row to `## Index`.
      2. Append the new `## Review: <Scope> (YYYY-MM-DD)` section to the bottom of `winai/suggestions.md` via `write_file(Append: true)` without reading historical review bodies into context.
    - If a subagent found zero real issues, record `None found.` under that subsection rather than inventing filler (and use `None` in the `IDs` column if all three found zero issues).
-6. **Mark `Review [x]` on Manifest-Scoped Targets:**
-   - **Phase (`/winai-reviewer phase <N>`):** Mark `- [x] **Review**` under `## Execution Manifest` → `Post-Execute Checks` in `winai/phases/phase-<NN>-*.md`, and update `- **Checks:** Tests [...] · Review [ ]` → `- **Checks:** Tests [...] · Review [x]` on that phase entry in `winai/roadmap.md`.
+6. **Mandatory Completion Gate — Mark `Review [x]` on Manifest-Scoped Targets (Even When 0 Findings Are Reported):**
+   - **Phase (`/winai-reviewer phase <N>`):** You MUST update **both** files before finishing:
+     1. Mark `- [x] **Review**` under `## Execution Manifest` → `Post-Execute Checks` in `winai/phases/phase-<NN>-*.md`.
+     2. Update `- **Checks:** Tests [...] · Review [ ]` → `- **Checks:** Tests [...] · Review [x]` on that phase entry in `winai/roadmap.md` (preserving the current `Tests [...]` state).
    - **Bug (`/winai-reviewer bug <ID>`):** Update `- **Checks:** Tests [...] · Review [ ]` → `- **Checks:** Tests [...] · Review [x]` inside the target `BUG-NNN` (`Resolution:`) entry in `winai/bugs.md`.
    - **Task (`/winai-reviewer task <ID>`):** Update `- **Checks:** Tests [...] · Review [ ]` → `- **Checks:** Tests [...] · Review [x]` inside the target `TASK-NNN` (`Outcome:`) entry in `winai/tasks.md`.
+   - Include `Checks Updated: <exact file path(s) updated>` in your final summary/report to confirm the checkbox write succeeded.
 
 ### 4. Report Summary
 
